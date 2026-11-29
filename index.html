@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>FI Agents · Ofis</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{
+  --bg:var(--tg-theme-secondary-bg-color,#f1f1f4);--card:var(--tg-theme-section-bg-color,var(--tg-theme-bg-color,#fff));
+  --tx:var(--tg-theme-text-color,#141414);--hint:var(--tg-theme-hint-color,#8a8a8e);--link:var(--tg-theme-link-color,#2a7ae2);
+  --sep:var(--tg-theme-section-separator-color,rgba(0,0,0,.08));--btn:var(--tg-theme-button-color,#2a7ae2);
+  --btn-tx:var(--tg-theme-button-text-color,#fff);--head:var(--tg-theme-section-header-text-color,var(--hint));
+  --g-bg:#e3f4e8;--g-tx:#1d6b35;--b-bg:#e3eefc;--b-tx:#1a5aa8;--a-bg:#fbefd6;--a-tx:#865309;--r-bg:#fbe5e5;--r-tx:#a12a2a;--n-bg:rgba(127,127,127,.14);--n-tx:var(--hint);
+}
+html[data-scheme=dark]{--g-bg:#173d24;--g-tx:#8fdca8;--b-bg:#15304f;--b-tx:#9cc6f5;--a-bg:#45320f;--a-tx:#f2c46d;--r-bg:#4a1d1d;--r-tx:#f3a3a3}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:12px 12px calc(24px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;justify-content:space-between;margin:2px 4px 12px}
+.top h1{font-size:20px;font-weight:600;margin:0}.sub{font-size:12px;color:var(--hint)}
+.ref{border:0;background:var(--card);color:var(--link);border-radius:10px;padding:8px 12px;font-size:13px}
+.kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:6px}
+.kpi div{background:var(--card);border-radius:12px;padding:10px 8px;text-align:center}
+.kpi b{display:block;font-size:20px;font-weight:600}.kpi span{font-size:11px;color:var(--hint)}
+.dep{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--head);margin:16px 6px 6px}
+.box{background:var(--card);border-radius:14px;overflow:hidden}
+.ag{padding:11px 12px;border-top:.5px solid var(--sep);cursor:pointer}.ag:first-child{border-top:0}
+.row{display:flex;align-items:center;gap:10px}
+.av{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:15px;flex-shrink:0;color:#fff}
+.mid{flex:1;min-width:0}.nm{font-weight:600;font-size:15px}.ln{font-size:12.5px;color:var(--hint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl{font-size:11.5px;font-weight:600;padding:3px 8px;border-radius:8px;white-space:nowrap}
+.g{background:var(--g-bg);color:var(--g-tx)}.b{background:var(--b-bg);color:var(--b-tx)}.a{background:var(--a-bg);color:var(--a-tx)}.r{background:var(--r-bg);color:var(--r-tx)}.n{background:var(--n-bg);color:var(--n-tx)}
+.det{display:none;margin:10px 0 2px 48px;font-size:13.5px}.open .det{display:block}
+.det dl{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:0}.det dt{color:var(--hint)}.det dd{margin:0}
+.sum{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--n-bg);white-space:pre-wrap;font-size:13px}
+.act{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
+.act button{border:0;border-radius:10px;padding:8px 12px;font-size:13px;background:var(--btn);color:var(--btn-tx)}
+.act .soon{background:var(--n-bg);color:var(--hint)}
+.task{padding:10px 12px;border-top:.5px solid var(--sep);font-size:14px}.task:first-child{border-top:0}.task small{display:block;color:var(--hint);font-size:12px}
+.leg{display:flex;flex-wrap:wrap;gap:6px;margin:16px 4px 0}.note{font-size:12px;color:var(--hint);margin:12px 6px 0;text-align:center}
+.msg{background:var(--card);border-radius:14px;padding:22px 16px;text-align:center;margin-top:30px}
+.sk{height:62px;border-radius:14px;background:var(--card);margin-bottom:8px;opacity:.6}
+</style>
+</head>
+<body>
+<div class="top"><div><h1>Ofis</h1><div class="sub" id="upd">yuklanmoqda…</div></div><button class="ref" id="ref" aria-label="Yangilash">Yangilash</button></div>
+<div id="app"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
+
+<script>
+const API = "https://bxymbjigkvdeenqqgxot.supabase.co/functions/v1/fi-bot?action=office";
+const tg = window.Telegram && Telegram.WebApp;
+const META = {
+  timur:  {nom:"Timur · FI Projects",  dep:"Boshqaruv", rol:"Loyiha menejeri", ritm:"har kuni 08:25", c:"#7b68d9"},
+  hofiz:  {nom:"Hofiz · FI Guard",     dep:"Boshqaruv", rol:"Maxfiylik nazorati", ritm:"har ishda", c:"#7b68d9"},
+  doniyor:{nom:"Doniyor · FI Profile", dep:"Biznes profili va jamoa", rol:"Biznes profili va schyot xaritasi", ritm:"chorak boshi", c:"#2f9e7a"},
+  malika: {nom:"Malika · FI People",   dep:"Biznes profili va jamoa", rol:"Jamoa holati, bilim va malaka (HR)", ritm:"har shanba", c:"#2f9e7a"},
+  kamila: {nom:"Kamila · FI Close",    dep:"Hisob va nazorat", rol:"Oylik yopilish: P&L, balans, pul oqimi", ritm:"har oy 1–5", c:"#3b82c4"},
+  odil:   {nom:"Odil · FI Recon",      dep:"Hisob va nazorat", rol:"Kontragentlar bilan solishtirma", ritm:"har oy 10-sana", c:"#3b82c4"},
+  nozima: {nom:"Nozima · FI Plan",     dep:"Reja va tahlil", rol:"Reja-fakt tahlili", ritm:"har dushanba", c:"#d0703b"},
+  amin:   {nom:"Amin · FI Treasury",   dep:"G'aznachilik", rol:"13 haftalik pul prognozi", ritm:"har dushanba", c:"#c9962a"},
+  hakim:  {nom:"Hakim · FI Standards", dep:"Soliq va standartlar", rol:"IFRS / AAOIFI bo'yicha manbali javob", ritm:"so'ralganda", c:"#8b8b8b"},
+  sardor: {nom:"Sardor · FI Brief",    dep:"Rahbariyatga hisobot", rol:"Haftalik bir sahifalik xulosa", ritm:"har juma 16:40", c:"#c2557d"},
+};
+const DEPS = ["Boshqaruv","Biznes profili va jamoa","Hisob va nazorat","Reja va tahlil","G'aznachilik","Soliq va standartlar","Rahbariyatga hisobot"];
+const OY = ["yanvar","fevral","mart","aprel","may","iyun","iyul","avgust","sentabr","oktabr","noyabr","dekabr"];
+const HAFTA = ["yakshanba","dushanba","seshanba","chorshanba","payshanba","juma","shanba"];
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const tk = d => new Date(new Date(d).getTime() + 5 * 3600e3); // Toshkent = UTC+5, yozgi vaqt yo'q
+const hm = t => String(t.getUTCHours()).padStart(2,"0") + ":" + String(t.getUTCMinutes()).padStart(2,"0");
+const dayKey = t => t.getUTCFullYear()*10000 + t.getUTCMonth()*100 + t.getUTCDate();
+
+function when(iso){
+  if (!iso) return "—";
+  const t = tk(iso), n = tk(Date.now());
+  const diff = Math.round((Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate()) - Date.UTC(t.getUTCFullYear(),t.getUTCMonth(),t.getUTCDate()))/864e5);
+  if (diff === 0) return "bugun " + hm(t);
+  if (diff === 1) return "kecha " + hm(t);
+  if (diff < 7) return diff + " kun oldin";
+  return t.getUTCDate() + "-" + OY[t.getUTCMonth()];
+}
+// Jadval: har kuni 08:25 (Toshkent), Sardor juma 16:40
+function nextRun(a){
+  const fits = (t) => {
+    const w = t.getUTCDay(), d = t.getUTCDate(), m = t.getUTCMonth();
+    return ({ timur:true, nozima:w===1, amin:w===1, malika:w===6, sardor:w===5,
+              kamila:d>=1&&d<=5, odil:d===10, doniyor:d===1&&m%3===0 })[a];
+  };
+  if (a === "hakim" || a === "hofiz") return null;
+  const now = tk(Date.now()), [hh, mm] = a === "sardor" ? [16,40] : [8,25];
+  for (let i = 0; i < 120; i++) {
+    const t = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + i, hh, mm));
+    if (t <= now || !fits(t)) continue;
+    const lbl = i === 0 ? "bugun" : i === 1 ? "ertaga" : t.getUTCDate() + "-" + OY[t.getUTCMonth()] + ", " + HAFTA[t.getUTCDay()];
+    return lbl + " " + hm(t);
+  }
+  return null;
+}
+function status(x){
+  if (x.agent === "hofiz") return ["Doim faol","g"];
+  if (!x.yoqilgan) return ["Zaxirada","n"];
+  const o = x.oxirgi;
+  if (o && o.holat === "ishlayapti" && Date.now() - new Date(o.boshlandi) < 3600e3) return ["Ishlamoqda","b"];
+  if (o && (o.holat === "toxtatildi" || o.holat === "xato")) return ["To'xtagan","r"];
+  if (x.tasdiq > 0) return ["Tasdiq kutmoqda","a"];
+  if (x.tayyor === false) return ["Tayyor emas","a"];
+  if (o && dayKey(tk(o.boshlandi)) === dayKey(tk(Date.now()))) return ["Bugun ishladi","g"];
+  return ["Navbatda","n"];
+}
+const HOLAT = {tayyor:"tayyor", ishlayapti:"ishlayapti", toxtatildi:"to'xtatildi", xato:"xato"};
+
+function card(x){
+  const m = META[x.agent] || {nom:x.nom||x.agent, dep:"Boshqa", rol:"", ritm:"", c:"#8b8b8b"};
+  const [st, cls] = status(x), nx = nextRun(x.agent), o = x.oxirgi;
+  let line = m.rol;
+  if (x.agent !== "hofiz") {
+    if (!x.yoqilgan) line = m.rol;
+    else if (st === "To'xtagan" && o && o.izoh) line = o.izoh;
+    else if (x.tayyor === false && x.tayyor_izoh) line = "Tayyor emas: " + x.tayyor_izoh;
+    else if (o) line = "Oxirgi ish: " + when(o.boshlandi) + (nx ? " · keyingi: " + nx : "");
+    else line = nx ? "Keyingi ish: " + nx : m.ritm;
+  }
+  const det = x.agent === "hofiz" ? `<dl><dt>Vazifa</dt><dd>Har bir ishda maxfiylikni qo'riqlaydi: ismlar kod bilan almashtiriladi, ma'lumot bazadan chiqmaydi.</dd></dl>` : `
+    <dl>
+      <dt>Vazifa</dt><dd>${esc(m.rol)}</dd>
+      <dt>Ritm</dt><dd>${esc(m.ritm)}</dd>
+      <dt>Keyingi ish</dt><dd>${x.yoqilgan ? esc(nx || "so'ralganda") : "o'chirilgan"}</dd>
+      <dt>Oxirgi ish</dt><dd>${o ? esc(when(o.boshlandi)) + " · " + esc(HOLAT[o.holat] || o.holat) + (o.davr ? " · " + esc(o.davr) : "") : "hali ishlamagan"}</dd>
+      <dt>7 kunda</dt><dd>${x.ish_7k} ta ish${x.xato_7k ? ", " + x.xato_7k + " ta to'xtagan" : ""}</dd>
+      <dt>Tasdiq</dt><dd>${x.tasdiq ? x.tasdiq + " ta natija kutmoqda" : "yo'q"}</dd>
+      ${x.vazifa ? `<dt>Vazifa</dt><dd>${x.vazifa} ta ochiq</dd>` : ""}
+      ${x.tayyor === false && x.tayyor_izoh ? `<dt>Tayyorlik</dt><dd>${esc(x.tayyor_izoh)}</dd>` : ""}
+    </dl>
+    ${x.xulosa ? `<div class="sum">${esc(x.xulosa)}</div>` : ""}
+    <div class="act">
+      ${x.tasdiq ? `<button data-go="tasdiq">Tasdiqlash uchun botga o'tish</button>` : ""}
+      <button class="soon" disabled>Chaqirish — tez orada</button>
+    </div>`;
+  return `<div class="ag" data-a="${esc(x.agent)}"><div class="row">
+      <div class="av" style="background:${m.c}">${esc(m.nom[0])}</div>
+      <div class="mid"><div class="nm">${esc(m.nom)}</div><div class="ln">${esc(line)}</div></div>
+      <span class="pl ${cls}">${st}</span></div><div class="det">${det}</div></div>`;
+}
+
+let opened = new Set();
+function render(d){
+  const ag = [...d.agentlar, {agent:"hofiz", yoqilgan:true}];
+  const by = {}; ag.forEach(x => (by[(META[x.agent]||{dep:"Boshqa"}).dep] ||= []).push(x));
+  let h = `<div class="kpi">
+    <div><b>${d.faol}/${d.jami}</b><span>Faol</span></div>
+    <div><b>${d.tasdiq}</b><span>Tasdiq</span></div>
+    <div><b>${d.vazifa}</b><span>Vazifa</span></div>
+    <div><b>${d.toxtagan_7k}</b><span>To'xtagan</span></div></div>`;
+  for (const dep of [...DEPS, "Boshqa"]) if (by[dep]) h += `<div class="dep">${esc(dep)}</div><div class="box">${by[dep].map(card).join("")}</div>`;
+  if (d.vazifalar.length) h += `<div class="dep">Ochiq vazifalar</div><div class="box">${d.vazifalar.map(t =>
+    `<div class="task">${esc(t.nom)}<small>${esc(META[t.agent]?.nom || t.agent || "—")}${t.muddat ? " · muddat: " + esc(t.muddat) : ""}</small></div>`).join("")}</div>`;
+  h += `<div class="leg"><span class="pl b">Ishlamoqda</span><span class="pl g">Bugun ishladi</span><span class="pl a">Tasdiq kutmoqda</span><span class="pl r">To'xtagan</span><span class="pl n">Navbatda / zaxirada</span></div>
+    <div class="note">Rahbar: ${esc(d.rahbar)} · ma'lumot faqat sizning bazangizdan olinadi</div>`;
+  document.getElementById("app").innerHTML = h;
+  document.querySelectorAll(".ag").forEach(el => { if (opened.has(el.dataset.a)) el.classList.add("open"); });
+  document.getElementById("upd").textContent = "Yangilandi: " + when(d.vaqt) + " (Toshkent)";
+}
+function fail(t){ document.getElementById("app").innerHTML = `<div class="msg">${t}</div>`; document.getElementById("upd").textContent = ""; }
+
+async function load(){
+  if (!tg || !tg.initData) return fail("Bu sahifa faqat Telegram'dagi FI Agents botidan ochiladi.");
+  try {
+    const r = await fetch(API, {method:"POST", headers:{"Content-Type":"text/plain"}, body:JSON.stringify({initData: tg.initData})});
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 403) return fail("Ruxsat yo'q. Ofisni faqat loyiha rahbari ocha oladi.");
+    if (!j.ok) return fail("Ma'lumot olinmadi. Birozdan keyin «Yangilash»ni bosing.");
+    render(j.data);
+  } catch (e) { fail("Aloqa yo'q. Internetni tekshirib, «Yangilash»ni bosing."); }
+}
+
+document.getElementById("app").addEventListener("click", e => {
+  const go = e.target.closest("[data-go]");
+  if (go) { tg && tg.close(); return; }
+  const el = e.target.closest(".ag"); if (!el) return;
+  el.classList.toggle("open");
+  el.classList.contains("open") ? opened.add(el.dataset.a) : opened.delete(el.dataset.a);
+  tg && tg.HapticFeedback && tg.HapticFeedback.selectionChanged();
+});
+document.getElementById("ref").addEventListener("click", () => { tg && tg.HapticFeedback && tg.HapticFeedback.impactOccurred("light"); load(); });
+if (tg) {
+  tg.ready(); tg.expand();
+  document.documentElement.dataset.scheme = tg.colorScheme;
+  tg.onEvent("themeChanged", () => document.documentElement.dataset.scheme = tg.colorScheme);
+  try { tg.setHeaderColor("secondary_bg_color"); tg.setBackgroundColor("secondary_bg_color"); } catch (e) {}
+}
+load();
+setInterval(() => { if (document.visibilityState === "visible") load(); }, 60000);
+</script>
+</body>
+</html>
