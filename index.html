@@ -14,10 +14,13 @@
 /* Yuklovchi: Ofisning eng yangi versiyasi botdan olinadi, bu faylni boshqa yangilash shart emas. */
 (function () {
   try { var t = window.Telegram && Telegram.WebApp; if (t) { t.ready(); t.expand(); t.setHeaderColor("#0B0F1A"); t.setBackgroundColor("#0B0F1A"); } } catch (e) {}
-  fetch("https://bxymbjigkvdeenqqgxot.supabase.co/functions/v1/fi-bot?action=app&v=" + Date.now(), { cache: "no-store" })
+  var p = "ofis";
+  try { p = (new URLSearchParams(location.search).get("p") || "ofis").replace(/[^a-z]/g, "") || "ofis"; } catch (e) {}
+  if (p !== "ofis") document.getElementById("m").innerHTML = "<b>FI AGENTS</b>Yuklanmoqda…";
+  fetch("https://bxymbjigkvdeenqqgxot.supabase.co/functions/v1/fi-bot?action=app&p=" + p + "&v=" + Date.now(), { cache: "no-store" })
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
     .then(function (h) { document.open(); document.write(h); document.close(); })
-    .catch(function () { document.getElementById("m").innerHTML = "<b>FI AGENTS</b>Ofis yuklanmadi. Internetni tekshirib, qayta oching."; });
+    .catch(function () { document.getElementById("m").innerHTML = "<b>FI AGENTS</b>Yuklanmadi. Internetni tekshirib, qayta oching."; });
 })();
 </script>
 </body>
