@@ -45,9 +45,20 @@ textarea{min-height:96px;resize:vertical}
 .kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .kpi div{background:var(--card);border-radius:12px;padding:10px 6px;text-align:center}
 .kpi b{display:block;font-size:20px;font-weight:600;color:var(--gold)}.kpi span{font-size:11px;color:var(--hint)}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(min-width:760px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tile{display:flex;flex-direction:column;gap:2px;text-align:left;background:linear-gradient(160deg,var(--card2),var(--card));border:.5px solid var(--sep);border-radius:14px;padding:12px 13px;color:var(--ivory);font:inherit}
+.tile b{font-size:26px;font-weight:600;color:var(--gold);line-height:1.1}.tile .lb{font-size:13px;font-weight:600}.tile .sb{font-size:11.5px;color:var(--hint)}
+.tile.warn{border-color:rgba(240,181,74,.45)}.tile.warn b{color:var(--a-tx)}.tile.bad{border-color:rgba(239,91,91,.45)}.tile.bad b{color:var(--r-tx)}
+.att{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;color:var(--ivory);font:inherit;font-size:14px;border:0;border-bottom:.5px solid var(--sep);border-left:3px solid var(--steel);padding:11px 12px}
+.att:last-child{border-bottom:0}.att.r{border-left-color:#EF5B5B}.att.a{border-left-color:#F0B54A}.att.b{border-left-color:var(--blue)}.att>span{color:var(--gold);font-size:20px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.fcell{display:flex;flex-direction:column;gap:6px;align-items:flex-start;background:var(--card);border:.5px solid var(--sep);border-radius:12px;padding:10px 12px;color:var(--ivory);font:inherit;font-size:13.5px;text-align:left}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{border:.5px dashed var(--steel);background:transparent;color:var(--hint);border-radius:16px;padding:6px 11px;font-size:12.5px}
+#side em{margin-left:auto;font-style:normal;font-size:9.5px;color:var(--steel);border:.5px solid var(--steel);border-radius:6px;padding:0 4px}
 .empty{padding:18px 12px;text-align:center;color:var(--hint);font-size:14px}
 .more{display:block;width:100%;background:transparent;border:0;color:var(--gold);padding:10px;font-size:14px}
-nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:#0E1320;border-top:.5px solid var(--sep);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);background:#0E1320;border-top:.5px solid var(--sep);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
 nav button{background:transparent;border:0;color:var(--hint);font-size:11.5px;padding:4px 0;position:relative}
 nav button i{display:block;font-style:normal;font-size:21px;line-height:1.2;filter:grayscale(1);opacity:.7}
 nav button.on{color:var(--gold)}nav button.on i{filter:none;opacity:1}
@@ -200,8 +211,9 @@ svg.ln{position:absolute;left:0;top:0;overflow:visible}
 <aside id="side"></aside>
 <div id="app"></div>
 <nav id="nav" hidden>
-  <button data-t="bugun" class="on"><i>☀️</i>Bugun</button>
-  <button data-t="qoralama"><i>✍️</i>Qoralamalar<span class="bd" id="bdq" hidden></span></button>
+  <button data-t="boshqaruv" class="on"><i>🎯</i>Markaz</button>
+  <button data-t="tasdiq"><i>✅</i>Tasdiq<span class="bd" id="bdt" hidden></span></button>
+  <button data-t="qoralama"><i>✍️</i>Qoralama<span class="bd" id="bdq" hidden></span></button>
   <button data-t="yopish"><i>📕</i>Oy yopish</button>
   <button data-t="agentlar"><i>🏛</i>Agentlar</button>
 </nav>
@@ -239,7 +251,7 @@ function rich(s) {
 }
 
 let TOKEN = localStorage.getItem("fi_token") || "";
-let S = null, TAB = localStorage.getItem("fi_tab") || "bugun", FEED = [], FEED_N = 8, busy = false;
+let S = null, TAB = localStorage.getItem("fi_tab") || "boshqaruv", FEED = [], FEED_N = 8, busy = false;
 
 async function api(op, body = {}) {
   const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json" },
@@ -303,17 +315,23 @@ function render() {
   document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("on", b.dataset.t === TAB));
   const n = (S.drafts?.qoralamalar ?? []).length;
   $("#bdq").hidden = !n; $("#bdq").textContent = n;
+  const np = (S.pending || []).length; $("#bdt").hidden = !np; $("#bdt").textContent = np;
   const proj = (S.projects || []).find((p) => p.faol);
-  const title = { bugun: "Bugun", qoralama: "Qoralamalar", yopish: "Oy yopish", agentlar: "Agentlar", bot: esc(BTITLE) }[TAB] ?? "";
-  const head = `<div class="top"><div class="tl"><button class="hb" id="hb" aria-label="Menyu">☰</button><div><div class="brand">FI AGENTS${proj ? " · " + esc(proj.nom).toUpperCase() : ""}</div><h1>${title}</h1></div></div>
+  const VIEWS = { boshqaruv: [viewBoss, "Boshqaruv markazi"], bugun: [viewToday, "Bugun"], qoralama: [viewDrafts, "Qoralamalar"], yopish: [viewClose, "Oy yopish"],
+    agentlar: [viewAgents, "Agentlar ofisi"], bot: [viewBot, esc(BTITLE)], tasdiq: [viewTasdiq, "Tasdiqlash markazi"], signal: [viewSignal, "Signal va ogohlantirishlar"],
+    faoliyat: [viewFaoliyat, "Jonli faoliyat"], tarix: [viewTarix, "Harakatlar tarixi"], moliya: [viewMoliya, "Moliyaviy dashboard"], filial: [viewFilial, "Kompaniyalar va filiallar"],
+    soon: [viewSoon, (SOON[SOON_K] || SOON.kpi)[0].replace(/^\S+\s/, "")] };
+  if (!VIEWS[TAB]) TAB = "boshqaruv";
+  const title = VIEWS[TAB][1];
+  const head = `<div class="top"><div class="tl"><button class="hb" id="hb" aria-label="Menyu">☰</button><div><div class="brand">FI COMMAND CENTER${proj ? " · " + esc(proj.nom).toUpperCase() : ""}</div><h1>${title}</h1></div></div>
     <div>${(S.projects || []).length > 1 ? `<button class="pill" id="proj">🔀 Loyiha</button> ` : ""}<button class="pill" id="menu">⋯</button></div></div>`;
-  if (!{ bugun: 1, qoralama: 1, yopish: 1, agentlar: 1, bot: 1 }[TAB]) TAB = "bugun";
-  const body = { bugun: viewToday, qoralama: viewDrafts, yopish: viewClose, agentlar: viewAgents, bot: viewBot }[TAB]();
+  const body = VIEWS[TAB][0]();
   // Yozilayotgan matn yangilanishda yo'qolmasin
   const keep = [...document.querySelectorAll("textarea[id]")].map((t) => [t.id, t.value]);
   $("#app").innerHTML = head + body;
   keep.forEach(([id, v]) => { const t = document.getElementById(id); if (t && v) t.value = v; });
-  document.body.classList.remove("lo"); bind(); bindSide(); bindRail(); $("#hb").onclick = () => sideOpen(true);
+  document.body.classList.remove("lo"); bind(); bindSide(); bindRail();
+  document.querySelectorAll("#app [data-go]").forEach((b) => (b.onclick = () => goKey(b.dataset.go))); $("#hb").onclick = () => sideOpen(true);
   if (TAB === "agentlar") bindOrg(); else { clearInterval(FTIMER); cancelAnimationFrame(SWAY); }
   if (TAB === "bot") bindBot();
 }
@@ -534,37 +552,32 @@ function nodeSheet(id) {
 
 // ---------- Chap menyu: botdagi hamma bo'limlar ----------
 const MENU = [
-  ["Ilova", [["☀️", "Bugun", "t:bugun"], ["✍️", "Qoralamalar", "t:qoralama"], ["📕", "Oy yopish", "t:yopish"], ["🏛", "Agentlar · tuzilma", "t:agentlar"],
-    ["📞", "Agentga qo'ng'iroq", "x:rail"], ["🔔", "Telefon bildirishnomasi", "x:push"]]],
-  ["🏢 FI Agents", [["📊", "Panel", "nav:panel"], ["👥", "Jamoa holati", "nav:team"], ["💬", "Agentni chaqirish", "nav:call"],
-    ["📋", "Tasdiqlar", "nav:pending"], ["⚠️", "Vazifalar", "nav:tasks"], ["📕", "Oy yopish va o'zgarishlar", "nav:close"],
-    ["🗺", "Biznes xaritasi va savollar", "nav:map"], ["📚", "O'rgatish (Ustoz)", "nav:teach"], ["🔀", "Loyiha", "nav:proj"]]],
-  ["🤖 Claude", [["🤖", "Claude menyusi", "c:home"], ["✍️", "Yozish", "c:write"], ["👥", "Suhbatlar", "c:chats"], ["🔒", "Ruxsat", "nav:rux"],
+  ["Strategik boshqaruv", [["🎯", "Boshqaruv markazi", "t:boshqaruv"], ["☀️", "Bugun", "t:bugun"], ["🚨", "Signal va ogohlantirishlar", "t:signal"], ["📈", "Maqsadlar va KPI", "s:kpi"]]],
+  ["AI agentlar", [["🏛", "Agentlar ofisi · tuzilma", "t:agentlar"], ["⚡", "Jonli faoliyat", "t:faoliyat"], ["💬", "Agent bilan suhbat", "nav:call"],
+    ["📞", "Agentga qo'ng'iroq", "x:rail"], ["📚", "Bilimlar va o'rgatish", "nav:teach"], ["🗺", "Biznes xaritasi va savollar", "nav:map"], ["👥", "Jamoa holati", "nav:team"]]],
+  ["Moliyaviy nazorat", [["💹", "Moliyaviy dashboard", "t:moliya"], ["💸", "Cash Flow va budjet", "s:cash"], ["📕", "Oy yopish", "t:yopish"],
+    ["📑", "Hisobotlar va o'zgarishlar", "nav:close"], ["🛡", "Risklar va audit", "s:risk"]]],
+  ["Operatsion boshqaruv", [["🏢", "Kompaniyalar va filiallar", "t:filial"], ["⚠️", "Vazifalar", "nav:tasks"], ["✅", "Tasdiqlash markazi", "t:tasdiq"],
+    ["🔀", "Loyihalar", "nav:proj"], ["🔄", "Biznes jarayonlari", "s:jarayon"]]],
+  ["🤖 Claude yordamchi", [["✍️", "Qoralamalar", "t:qoralama"], ["🤖", "Claude menyusi", "c:home"], ["📝", "Yozish", "c:write"], ["👥", "Suhbatlar", "c:chats"], ["🔒", "Ruxsat", "nav:rux"],
     ["🧭", "Suhbat turlari", "nav:turi"], ["👁", "Kuzatuv", "nav:watch"], ["📋", "Xulosa", "nav:digest"], ["💡", "Tavsiya", "c:tavsiya"],
     ["🗂", "Arxiv", "c:arxiv"], ["📣", "Kanal", "c:kanal"]]],
-  ["Boshqa", [["🏠", "Bosh menyu", "nav:home"], ["📘", "Ko'rsatma", "u:../?p=korsatma&b=fi"], ["📱", "Qurilmalar va chiqish", "x:dev"]]],
+  ["Tizim", [["🕘", "Harakatlar tarixi", "t:tarix"], ["🔌", "Integratsiyalar", "s:integr"], ["🔔", "Telefon bildirishnomasi", "x:push"],
+    ["📱", "Qurilmalar va chiqish", "x:dev"], ["🏠", "Bot bosh menyusi", "nav:home"], ["📘", "Ko'rsatma", "u:../?p=korsatma&b=fi"]]],
 ];
 let BM = [], BSEQ = 1000, BTITLE = "Bot", BKEY = "", BREP = null, BBUSY = false;
 
 function sideHtml() {
   const proj = (S?.projects || []).find((p) => p.faol);
-  return `<div class="sb"><img src="icon-192.png" alt=""><div><b>FI AGENTS</b><span>${proj ? esc(proj.nom) : "Moliya agentlari"}</span></div></div>` +
+  return `<div class="sb"><img src="icon-192.png" alt=""><div><b>FI COMMAND CENTER</b><span>Biznes boshqaruv tizimi${proj ? " · " + esc(proj.nom) : ""}</span></div></div>` +
     MENU.map(([h, items]) => `<h4>${h}</h4>` + items.map(([i, n, k]) =>
-      `<button data-m="${esc(k)}" data-n="${esc(n)}" class="${(k === "t:" + TAB) || (TAB === "bot" && k === BKEY) ? "on" : ""}"><i>${i}</i>${esc(n)}</button>`).join("")).join("");
+      `<button data-m="${esc(k)}" data-n="${esc(n)}" class="${(k === "t:" + TAB) || (TAB === "bot" && k === BKEY) || (TAB === "soon" && k === "s:" + SOON_K) ? "on" : ""}"><i>${i}</i>${esc(n)}${k.startsWith("s:") ? `<em>tez kunda</em>` : ""}</button>`).join("")).join("");
 }
 function sideOpen(v) { $("#side").classList.toggle("open", v); $("#scrim").hidden = !v; }
 $("#scrim").onclick = () => sideOpen(false);
 function bindSide() {
   $("#side").innerHTML = sideHtml();
-  document.querySelectorAll("#side [data-m]").forEach((b) => (b.onclick = () => {
-    const k = b.dataset.m; sideOpen(false);
-    if (k.startsWith("t:")) return goTab(k.slice(2));
-    if (k.startsWith("u:")) return void open(k.slice(2), "_blank");
-    if (k === "x:dev") return $("#menu").click();
-    if (k === "x:push") return pushSheet();
-    if (k === "x:rail") return railOpen(true);
-    BM = []; BREP = null; BTITLE = b.dataset.n; BKEY = k; goTab("bot"); botPress(k, null);
-  }));
+  document.querySelectorAll("#side [data-m]").forEach((b) => (b.onclick = () => goKey(b.dataset.m, b.dataset.n)));
 }
 function goTab(t) { TAB = t; if (t !== "bot") localStorage.setItem("fi_tab", t); FEED_N = 8; render(); scrollTo(0, 0); }
 
@@ -976,13 +989,181 @@ async function tone(seq) {
   } catch { /* ovozsiz */ }
 }
 
+
+// ---------- 🎯 FI Command Center (1-bosqich): faqat bazadagi haqiqiy ma'lumot ----------
+let DASH = null;
+const ST_PL = { tayyor: ["g", "tayyor"], ishlayapti: ["b", "ishlayapti"], xato: ["r", "xato"], toxtatildi: ["r", "to'xtatildi"], navbatda: ["b", "navbatda"] };
+const plHolat = (h) => { const [c, t] = ST_PL[h] || ["n", h || "—"]; return `<span class="pl ${c}">${esc(t)}</span>`; };
+const dur = (s) => s == null ? "" : s < 60 ? s + " s" : Math.round(s / 60) + " daq";
+function prevMonth() { const n = tk(Date.now()); const d = new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth() - 1, 1)); return d.toISOString().slice(0, 7); }
+function filials() {
+  const g = {};
+  (S.close || []).forEach((r) => (g[r.org + "|" + r.filial] ??= { org: r.org, filial: r.filial, rows: [] }).rows.push(r));
+  return Object.values(g).map((f) => {
+    f.rows.sort((a, b) => (a.oy < b.oy ? 1 : -1));
+    f.nom = `${ORG[f.org] ?? f.org} ${f.filial}`;
+    f.pm = f.rows.find((r) => String(r.oy).startsWith(prevMonth()));
+    return f;
+  });
+}
+const pmName = () => OY[+prevMonth().slice(5, 7) - 1];
+function attention() {
+  const L = [], o = S.office || {}, d = DASH?.dash || {}, mp = DASH?.map || {};
+  (d.signallar || []).slice(0, 3).forEach((s) => L.push(["r", rich(String(s.matn).split("\n")[0]), "Nazorat signali · " + when(s.vaqt), "t:signal"]));
+  filials().forEach((f) => {
+    if (!f.pm) L.push(["a", `${esc(f.nom)} — ${pmName()} P&L yuklanmagan`, "Kamilaga P&L faylini yuboring", "t:yopish"]);
+    else if (!f.pm.yopiq) {
+      const bad = f.pm.tekshiruv ? f.pm.tekshiruv.tekshiruvlar.filter((x) => !x.ok).length : 0;
+      L.push(["a", `${esc(f.nom)} — ${pmName()} oyi yopilmagan`, bad ? `${bad} ta tekshiruv bandi bajarilmagan` : "Tekshiruv joyida — yopishingiz mumkin", "t:yopish"]);
+    }
+    f.rows.filter((r) => r.yopiq && r.yangi_ozgarish).slice(0, 1).forEach((r) =>
+      L.push(["a", `${esc(f.nom)} — yopiq ${mon(r.oy)} oyida ${r.yangi_ozgarish} ta yangi o'zgarish`, "Yopilgandan keyin kelgan o'zgarishlar", "t:yopish"]));
+  });
+  const pend = (S.pending || []).length; if (pend) L.push(["b", `${pend} ta natija tasdiq kutmoqda`, "Tasdiqlash markazida ko'rib chiqing", "t:tasdiq"]);
+  const dr = (S.drafts?.qoralamalar || []).length; if (dr) L.push(["b", `${dr} ta qoralama yuborishni kutmoqda`, "Mijozlarga javoblar", "t:qoralama"]);
+  const sv = (mp.savollar || []).length; if (sv) L.push(["b", `Agentlarda ${sv} ta savol bor`, "Javobingiz bilimga aylanadi", "nav:map"]);
+  const tx = (mp.taxminlar || []).length; if (tx) L.push(["n", `${tx} ta biznes xaritasi taxmini`, "✅ yoki ❌ bilan tasdiqlang", "nav:map"]);
+  const wk = Date.now() - 7 * 864e5, err = {};
+  (d.ishlar || []).forEach((w) => { if ((w.holat === "xato" || w.holat === "toxtatildi") && new Date(w.boshlandi) > wk) err[w.agent] = (err[w.agent] || 0) + 1; });
+  Object.entries(err).forEach(([a, n]) => L.push(["r", `${esc(agentName(a))} — ${n} ta ish to'xtab qoldi`, "Oxirgi 7 kun · sababini Jonli faoliyatda ko'ring", "t:faoliyat"]));
+  if (d.chaqiruvlar?.xato_7k) L.push(["r", `${d.chaqiruvlar.xato_7k} ta agent chaqiruvi javobsiz qoldi`, "Oxirgi 7 kun", "t:faoliyat"]);
+  const today = tk(Date.now()).toISOString().slice(0, 10);
+  const late = (S.tasks || []).filter((t) => t.due_date && t.due_date < today).length;
+  if (late) L.push(["r", `${late} ta vazifa muddati o'tgan`, "Ijro intizomi", "nav:tasks"]);
+  return L;
+}
+const SOON = {
+  kpi: ["📈 Maqsadlar va KPI", "Maqsad va KPI'lar hali kiritilmagan. Ularni reja (byudjet) fayli bilan Nozima · FI Plan ga o'rgatamiz: maqsad → fakt → farq. Raqamni kod hisoblaydi, AI faqat izohlaydi."],
+  cash: ["💸 Cash Flow va budjet", "Pul qoldig'i va to'lovlar manbasi (bank ko'chirmasi yoki 1C) hali ulanmagan. Ulangach Amin · FI Treasury pul oqimini, Nozima budjet ijrosini ko'rsatadi."],
+  risk: ["🛡 Risklar va audit", "Alohida audit agenti hali yo'q (rejaning 7-bosqichi). Hozircha nazorat signallari va harakatlar tarixi ishlaydi."],
+  jarayon: ["🔄 Biznes jarayonlari", "Jarayonlar xaritasi Doniyor · FI Profile ning biznes xaritasidan quriladi. Hozircha agentlar ish ketma-ketligini «Agentlar ofisi» da ko'ring."],
+  integr: ["🔌 Integratsiyalar", "Hozir ma'lumot fayl orqali keladi (P&L, Schoolify ro'yxati — botga yuboriladi). 1C faqat o'qish uchun ulanadi; ERP'ga hech narsa yozilmaydi."],
+  token: ["⏱ Vaqt va xarajat", "Agent ishlari vaqti hisoblanadi (Jonli faoliyatda). Token sarfi Claude obunasi ichida — alohida hisoblanmaydi."],
+};
+let SOON_K = "kpi";
+function viewSoon() {
+  const [t, x] = SOON[SOON_K] || SOON.kpi;
+  return `<div class="box"><div class="it"><div class="nm">${t}</div><span class="pl n" style="margin:8px 0;display:inline-block">hali ulanmagan</span><div class="txt">${esc(x)}</div>
+    <div class="act"><button class="sec" data-go="t:boshqaruv">🎯 Boshqaruv markaziga</button></div></div></div>`;
+}
+
+function viewBoss() {
+  const o = S.office || {}, d = DASH?.dash || {}, mp = DASH?.map || {};
+  const F = filials(), closed = F.filter((f) => f.pm?.yopiq).length;
+  const sig = (d.signallar || []).length, pend = (S.pending || []).length + (mp.savollar || []).length;
+  const tile = (v, l, s, go, c = "") => `<button class="tile ${c}" data-go="${go}"><b>${v}</b><span class="lb">${l}</span><span class="sb">${s}</span></button>`;
+  let h = pushBanner() + `<div class="tiles">
+    ${tile(`${o.faol ?? 0}/${o.jami ?? 0}`, "Faol agentlar", "Agentlar monitoringi", "t:faoliyat")}
+    ${tile(pend, "Tasdiq kutmoqda", `${(S.pending || []).length} natija · ${(mp.savollar || []).length} savol`, "t:tasdiq", pend ? "warn" : "")}
+    ${tile(F.length ? `${closed}/${F.length}` : "—", "Oy yopish", `${pmName()} · filiallar`, "t:yopish", F.length && closed < F.length ? "warn" : "")}
+    ${tile(sig, "Muhim signallar", "Oxirgi 7 kun", "t:signal", sig ? "bad" : "")}</div>`;
+  const L = attention();
+  h += `<h2>Rahbar e'tiborini talab qiladi</h2><div class="box">` + (L.length ? L.map(([c, t, s, go]) =>
+    `<button class="att ${c}" data-go="${go}"><div class="mid"><div>${t}</div><div class="sm">${s}</div></div><span>›</span></button>`).join("")
+    : `<div class="empty">Hammasi joyida ✅<br><span class="sm">Muhim holat paydo bo'lsa shu yerda chiqadi.</span></div>`) + `</div>`;
+  if (F.length) h += `<h2>Filiallar nazorati · ${pmName()}</h2><div class="fgrid">` + F.map((f) => {
+    const [c, t] = !f.pm ? ["a", "P&L yuklanmagan"] : f.pm.yopiq ? ["g", "oy yopilgan"] : ["a", "P&L yuklangan · ochiq"];
+    return `<button class="fcell" data-go="t:yopish"><b>${esc(f.nom)}</b><span class="pl ${c}">${t}</span></button>`;
+  }).join("") + `</div>`;
+  const stat = {}; (d.agent_stat || []).forEach((s) => (stat[s.agent] = s));
+  const ag = (o.agentlar || []).filter((a) => a.yoqilgan || stat[a.agent]);
+  if (ag.length) h += `<h2>AI agentlar · 30 kun</h2><div class="box">` + ag.map((a) => {
+    const s = stat[a.agent] || {}, i = agInfo(a.agent);
+    return `<div class="it row"><div class="mid"><div class="nm">${esc(a.nom)}</div><div class="sm">${s.ishlar ? `${s.ishlar} ish · ${s.xato ? s.xato + " xato · " : ""}o'rtacha ${dur(s.ortacha_soniya)}` : "bu oyda ish yo'q"}${a.oxirgi ? " · oxirgi " + when(a.oxirgi.boshlandi) : ""}</div></div>
+      <span class="pl ${{ run: "b", err: "r", on: "g", off: "n" }[i.st]}">${i.holat}</span></div>`;
+  }).join("") + `</div>`;
+  h += `<h2>Hali ulanmagan bo'limlar</h2><div class="chips">` + ["kpi", "cash", "risk", "token"].map((k) => `<button data-go="s:${k}">${SOON[k][0]}</button>`).join("") + `</div>`;
+  if (!DASH) h += `<p class="sm" style="margin:10px 6px">Signal va agent statistikasi yuklanmadi — bot yangilanishi kutilmoqda.</p>`;
+  return h;
+}
+
+function viewTasdiq() {
+  const pend = S.pending || [], mp = DASH?.map || {}, dr = (S.drafts?.qoralamalar || []).length;
+  let h = `<div class="tiles">
+    <button class="tile" data-go="t:tasdiq"><b>${pend.length}</b><span class="lb">Natijalar</span><span class="sb">agent hisobotlari</span></button>
+    <button class="tile" data-go="t:qoralama"><b>${dr}</b><span class="lb">Qoralamalar</span><span class="sb">mijozlarga javob</span></button>
+    <button class="tile" data-go="nav:map"><b>${(mp.savollar || []).length}</b><span class="lb">Savollar</span><span class="sb">agentlardan</span></button>
+    <button class="tile" data-go="nav:map"><b>${(mp.taxminlar || []).length}</b><span class="lb">Xarita taxminlari</span><span class="sb">biznes xaritasi</span></button></div>`;
+  h += `<h2>📋 Tasdiq kutayotgan natijalar</h2><div class="box">` + (pend.length ? pend.map((r) => `<div class="it">
+      <div class="row"><div class="mid"><div class="nm">${esc(agentName(r.agent))}</div><div class="sm">Natija #${r.output_id} · ${esc(r.period)} · ${when(r.created_at)}</div></div></div>
+      <div class="txt">${rich(r.summary || "Xulosa yo'q")}</div>
+      <div class="act"><button data-dec="${r.output_id}:tasdiq">✅ Tasdiqlash</button><button class="sec" data-fixout="${r.output_id}">✏️ Tuzatish</button><button class="red" data-dec="${r.output_id}:rad">❌ Rad</button></div></div>`).join("")
+    : `<div class="empty">Tasdiq kutayotgan natija yo'q ✅</div>`) + `</div>`;
+  if ((mp.savollar || []).length) h += `<h2>❓ Agentlar savollari</h2><div class="box">` + mp.savollar.slice(0, 8).map((q) =>
+    `<div class="it"><div class="sm">${esc(agentName(q.agent || q.from_agent) || "Agent")}</div><div class="txt">${rich(q.savol || q.question || q.matn || "")}</div></div>`).join("") +
+    `<button class="more" data-go="nav:map">Javob berish ›</button></div>`;
+  return h;
+}
+
+function viewSignal() {
+  const s = DASH?.dash?.signallar || [];
+  return `<div class="box">` + (s.length ? s.map((a) => `<div class="it"><div class="sm">${when(a.vaqt)}</div><div class="txt">${rich(a.matn)}</div></div>`).join("")
+    : `<div class="empty">Oxirgi 7 kunda signal yo'q ✅<br><span class="sm">Nazorat (AI'siz) to'xtab qolgan ish, eskirgan ma'lumot va baza hajmini kuzatadi.</span></div>`) + `</div>`;
+}
+
+function viewFaoliyat() {
+  const d = DASH?.dash || {}, c = d.chaqiruvlar || {}, w = d.ishlar || [];
+  let h = `<div class="tiles">
+    <div class="tile"><b>${c.bugun ?? 0}</b><span class="lb">Bugungi chaqiruv</span><span class="sb">savol-javob</span></div>
+    <div class="tile"><b>${c.kutmoqda ?? 0}</b><span class="lb">Hozir ishlayapti</span><span class="sb">navbatda</span></div>
+    <div class="tile"><b>${w.length}</b><span class="lb">Oxirgi ishlar</span><span class="sb">agent ishlari</span></div>
+    <div class="tile ${c.xato_7k ? "bad" : ""}"><b>${c.xato_7k ?? 0}</b><span class="lb">Javobsiz</span><span class="sb">7 kun</span></div></div>`;
+  h += `<h2>⚡ Agent ishlari (eng yangisi tepada)</h2><div class="box">` + (w.length ? w.map((r) => `<div class="it"><div class="row"><div class="mid">
+      <div class="nm">${esc(agentName(r.agent))}${r.davr ? ` <span class="sm">· ${esc(r.davr)}</span>` : ""}</div>
+      <div class="sm">${when(r.boshlandi)}${r.soniya != null ? " · " + dur(r.soniya) : ""}</div></div>${plHolat(r.holat)}</div>
+      ${r.izoh && r.holat !== "tayyor" ? `<div class="sm" style="margin-top:6px;color:var(--r-tx)">${esc(r.izoh)}</div>` : ""}</div>`).join("")
+    : `<div class="empty">Hali agent ishi yo'q.</div>`) + `</div>`;
+  return h;
+}
+
+function viewTarix() {
+  const d = DASH?.dash || {};
+  const T = { output: "Agent natijasi", profile: "Biznes profili", biz_map: "Biznes xaritasi", rule: "Qoida", lesson: "Ustoz darsi" };
+  const ev = [...(d.qarorlar || []).map((q) => ({ t: q.vaqt, h: `<b>Siz</b> · ${esc(T[q.tur] || q.tur)} #${esc(q.obyekt)} — ${q.qaror === "tasdiq" ? "✅ tasdiqladingiz" : "❌ " + esc(q.qaror)}`, s: q.izoh })),
+    ...(d.ishlar || []).map((r) => ({ t: r.boshlandi, h: `<b>${esc(agentName(r.agent))}</b> · ish${r.davr ? " (" + esc(r.davr) + ")" : ""} — ${esc((ST_PL[r.holat] || [0, r.holat])[1])}`, s: r.holat !== "tayyor" ? r.izoh : "" }))]
+    .sort((a, b) => (a.t < b.t ? 1 : -1));
+  return `<div class="box">` + (ev.length ? ev.map((e) => `<div class="it"><div class="sm">${when(e.t)}</div><div>${e.h}</div>${e.s ? `<div class="sm">${esc(e.s)}</div>` : ""}</div>`).join("")
+    : `<div class="empty">Tarix bo'sh.</div>`) + `</div>`;
+}
+
+function viewMoliya() {
+  const F = filials();
+  if (!F.length) return `<div class="box"><div class="empty">Hali P&L ma'lumoti yo'q.</div></div>`;
+  let h = `<p class="sm" style="margin:0 6px 8px">Raqamlar bazadagi P&L'dan (kod hisoblagan). Faqat oxirgi ikki oy.</p>`;
+  return h + F.map((f) => {
+    const [a, b] = f.rows;
+    const ch = b && b.foyda ? Math.round(((a.foyda - b.foyda) / Math.abs(b.foyda)) * 100) : null;
+    return `<div class="box" style="margin-bottom:8px"><div class="it"><div class="row"><div class="mid"><div class="nm">${esc(f.nom)}</div>
+      <div class="sm">${mon(a.oy)} foyda: <b style="color:var(--gold)">${money(a.foyda)}</b>${b ? ` · ${mon(b.oy)}: ${money(b.foyda)}` : ""}</div></div>
+      ${ch != null ? `<span class="pl ${ch >= 0 ? "g" : "r"}">${ch >= 0 ? "+" : ""}${ch}%</span>` : ""}</div></div></div>`;
+  }).join("");
+}
+
+function viewFilial() {
+  const F = filials();
+  if (!F.length) return `<div class="box"><div class="empty">Filiallar P&L fayli yuklangach chiqadi.</div></div>`;
+  return F.map((f) => `<h2>${esc(f.nom)}</h2><div class="box">` + f.rows.slice(0, 4).map((r) => `<div class="it row"><div class="mid">${mon(r.oy)}</div>
+    <span class="pl ${r.yopiq ? "g" : "a"}">${r.yopiq ? "🔒 yopiq" : "🔓 ochiq"}</span></div>`).join("") + `</div>`).join("");
+}
+
+function goKey(k, n) {
+  sideOpen(false);
+  if (k.startsWith("t:")) return goTab(k.slice(2));
+  if (k.startsWith("s:")) { SOON_K = k.slice(2); return goTab("soon"); }
+  if (k.startsWith("u:")) return void open(k.slice(2), "_blank");
+  if (k === "x:dev") return $("#menu").click();
+  if (k === "x:push") return pushSheet();
+  if (k === "x:rail") return railOpen(true);
+  BM = []; BREP = null; BTITLE = n || k; BKEY = k; goTab("bot"); botPress(k, null);
+}
+
 // ---------- yuklash ----------
 async function load(force = false) {
   if (busy && !force) return;
   busy = true;
   try {
-    const [st, fd] = await Promise.all([api("state"), api("feed")]);
-    S = st; FEED = fd.feed || [];
+    const [st, fd, ds] = await Promise.all([api("state"), api("feed"), api("dash").catch(() => null)]);
+    S = st; FEED = fd.feed || []; DASH = ds;
     (S.callable || []).forEach((a) => (AGN[a.id] = a.nom));
     (S.office?.agentlar || []).forEach((a) => (AGN[a.agent] = a.nom));
     $("#nav").hidden = false;
@@ -1005,7 +1186,7 @@ document.addEventListener("visibilitychange", () => { if (TOKEN && document.visi
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 
 const qt = new URLSearchParams(location.search).get("t");
-if (qt && ["bugun", "qoralama", "yopish", "agentlar"].includes(qt)) { TAB = qt; history.replaceState(null, "", location.pathname); }
+if (qt && ["boshqaruv", "tasdiq", "bugun", "qoralama", "yopish", "agentlar"].includes(qt)) { TAB = qt; history.replaceState(null, "", location.pathname); }
 const k = (location.hash.match(/k=([0-9a-f]+)/i) || [])[1];
 if (k) { history.replaceState(null, "", location.pathname); login(k); } else start();
 </script>
