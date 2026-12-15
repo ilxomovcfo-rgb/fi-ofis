@@ -1,6 +1,6 @@
 // FI Agents ilovasi: faqat sahifa qobig'i keshlanadi (internet yo'q bo'lsa ham ochiladi).
 // Ma'lumot (?action=mobile) hech qachon keshlanmaydi.
-const C = "fi-app-v1";
+const C = "fi-app-v2";
 const SHELL = ["./", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(C).then((c) => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener("activate", (e) => {
