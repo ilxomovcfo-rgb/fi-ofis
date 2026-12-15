@@ -61,15 +61,97 @@ nav .bd{position:absolute;top:0;left:calc(50% + 6px);background:var(--gold);colo
 .login .logo{width:84px;height:84px;border-radius:22px;margin:0 auto 14px;display:block}
 .login p{color:var(--hint)}
 .chk{display:flex;gap:8px;font-size:14px;margin-top:6px}.chk span:first-child{flex-shrink:0}
+
+/* ---------- chap menyu (botdagi hamma bo'limlar) ---------- */
+#side{position:fixed;top:0;bottom:0;left:0;width:272px;background:#090D17;border-right:.5px solid var(--sep);overflow-y:auto;z-index:10;
+  padding:calc(14px + env(safe-area-inset-top)) 10px calc(20px + env(safe-area-inset-bottom));transform:translateX(-102%);transition:transform .22s ease}
+#side.open{transform:none;box-shadow:12px 0 40px rgba(0,0,0,.5)}
+#scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9}
+#side .sb{display:flex;align-items:center;gap:10px;padding:4px 8px 10px;border-bottom:.5px solid var(--sep)}
+#side .sb img{width:36px;height:36px;border-radius:10px}
+#side .sb b{display:block;font-size:13px;letter-spacing:.16em;color:var(--gold)}#side .sb span{font-size:12px;color:var(--hint)}
+#side h4{font-size:10.5px;letter-spacing:.16em;color:var(--steel);margin:16px 10px 4px;font-weight:700;text-transform:uppercase}
+#side button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:transparent;border:0;color:var(--ivory);font-size:14.5px;padding:8px 10px;border-radius:9px}
+#side button:active,#side button:hover{background:rgba(247,245,239,.05)}
+#side button.on{background:rgba(212,175,55,.13);color:var(--gold)}
+#side button i{font-style:normal;width:22px;text-align:center;flex-shrink:0}
+.hb{background:transparent;border:0;color:var(--gold);font-size:22px;line-height:1;padding:4px 10px 4px 0}
+.tl{display:flex;align-items:center}
+@media(min-width:900px){#side{transform:none}body{padding-left:292px;padding-right:20px;padding-bottom:24px}nav{display:none!important}.hb{display:none}#scrim{display:none!important}
+  .comp{bottom:0!important}}
+.lo #side,.lo .hb{display:none!important}@media(min-width:900px){body.lo{padding-left:12px}}
+/* ---------- 🤖 Bot oynasi ---------- */
+.bm{background:var(--card);border-radius:14px;padding:12px 13px;margin-bottom:10px;border:.5px solid transparent}
+.bm.nw{border-color:var(--gl)}
+.bm .tx{white-space:pre-wrap;word-wrap:break-word;font-size:14.5px}
+.bm .tx b{color:var(--gold);font-weight:600}.bm .tx a{color:var(--b-tx)}
+.bm blockquote{border-left:2px solid var(--gl);margin:6px 0;padding-left:9px;color:#C9CCD3}
+.bm code,.bm pre{background:var(--card2);border-radius:6px;padding:1px 5px;font-size:13px;white-space:pre-wrap}
+.kb{display:grid;gap:6px;margin-top:10px}.kr{display:flex;gap:6px}
+.kr>*{flex:1;min-width:0;border:.5px solid var(--gl);background:var(--card2);color:var(--ivory);border-radius:10px;padding:9px 6px;font-size:13.5px;
+  text-align:center;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:inherit}
+.kr>*:active{background:rgba(212,175,55,.18)}
+.comp{position:sticky;bottom:calc(66px + env(safe-area-inset-bottom));background:var(--navy);padding:8px 0 4px;margin-top:6px}
+.comp .rw{display:flex;gap:8px;align-items:flex-end}.comp textarea{min-height:46px;height:46px;flex:1}
+.comp .btn{height:46px;min-width:52px;font-size:18px}
+.rep{font-size:12.5px;color:var(--gold);margin:0 4px 5px;display:flex;justify-content:space-between;gap:8px}
+.rep span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rep button{background:transparent;border:0;color:var(--hint)}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--gl);border-top-color:var(--gold);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px}
+@keyframes sp{to{transform:rotate(360deg)}}
+/* ---------- 🏛 3D ork struktura ---------- */
+.org{position:relative;perspective:1000px;perspective-origin:50% 10%;overflow:hidden;touch-action:pan-y;border-radius:16px;user-select:none;
+  background:radial-gradient(130% 90% at 50% 0%,#1B2540 0%,#0D1322 55%,#0B0F1A 100%);border:.5px solid rgba(212,175,55,.22)}
+.org .ttl{position:absolute;left:14px;top:12px;font-size:10.5px;letter-spacing:.18em;color:var(--gold);font-weight:700;z-index:2}
+.org .lg{position:absolute;right:12px;top:10px;font-size:10.5px;color:var(--hint);z-index:2;display:flex;gap:9px}
+.org .lg i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px;vertical-align:0}
+.brd{position:absolute;left:50%;top:0;width:360px;height:500px;margin-left:-180px;transform-style:preserve-3d;transform-origin:50% 100%;
+  transform:translateY(var(--ty)) scale(var(--s)) rotateX(var(--a)) rotateZ(var(--z));border-radius:22px;
+  background:linear-gradient(rgba(212,175,55,.05) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,rgba(212,175,55,.05) 1px,transparent 1px) 0 0/24px 24px,
+  linear-gradient(180deg,#141C30,#101728);box-shadow:inset 0 0 0 1px rgba(212,175,55,.25),inset 0 0 60px rgba(59,130,246,.08)}
+.brd::after{content:"";position:absolute;left:0;right:0;top:100%;height:14px;background:linear-gradient(#1A2236,#0C111D);transform-origin:50% 0;transform:rotateX(-90deg);border-radius:0 0 8px 8px}
+.plt{position:absolute;border-radius:12px;background:linear-gradient(180deg,rgba(59,130,246,.13),rgba(59,130,246,.04));border:.5px solid rgba(59,130,246,.4)}
+.plt span{position:absolute;left:8px;bottom:5px;font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:#8DB8FA;font-weight:700}
+.plt em{position:absolute;right:8px;top:5px;font-size:8px;color:var(--steel);font-style:normal}
+svg.ln{position:absolute;left:0;top:0;overflow:visible}
+.ln path{fill:none;stroke:rgba(212,175,55,.3);stroke-width:1.3}
+.ln .fl{stroke:var(--gold);stroke-width:3;stroke-dasharray:7 6;animation:dash .7s linear infinite;stroke-linecap:round}
+.ln .fl.skip{stroke:var(--steel)}
+@keyframes dash{to{stroke-dashoffset:-13}}
+.ln .tok{fill:#FFE9A3;r:6px;transition:transform 1.2s cubic-bezier(.55,0,.25,1)}
+.ln .tok2{fill:rgba(212,175,55,.35);transition:transform 1.2s cubic-bezier(.55,0,.25,1)}
+.nd{position:absolute;width:0;height:0;transform-style:preserve-3d}
+.sh{position:absolute;left:-28px;top:-9px;width:56px;height:18px;border-radius:50%;background:radial-gradient(rgba(0,0,0,.6),transparent 70%)}
+.bb{position:absolute;left:-37px;bottom:0;width:74px;transform-origin:50% 100%;transform:rotateZ(calc(var(--z) * -1)) rotateX(calc(var(--a) * -1)) translateZ(1px);text-align:center;cursor:pointer}
+.cd{position:relative;background:linear-gradient(180deg,#222C47,#121929);border:.5px solid rgba(212,175,55,.38);border-radius:12px;padding:6px 3px 5px;
+  box-shadow:0 12px 18px -6px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.06);transition:box-shadow .4s,border-color .4s,transform .4s}
+.av{width:30px;height:30px;border-radius:50%;margin:0 auto 3px;display:grid;place-items:center;font-weight:700;font-size:13px;color:var(--navy);
+  background:linear-gradient(135deg,#F3DC86,#B8922A);box-shadow:0 0 0 2px #121929,0 0 0 3px rgba(212,175,55,.5)}
+.n1{font-size:11.5px;font-weight:600;line-height:1.15}.n2{font-size:8.5px;color:var(--hint);letter-spacing:.05em;white-space:nowrap}
+.dt{position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:var(--steel)}
+.on .dt{background:#34C77B;box-shadow:0 0 6px #34C77B}.run .dt{background:var(--blue);box-shadow:0 0 8px var(--blue);animation:bl 1s infinite}.err .dt{background:#EF5B5B}
+@keyframes bl{50%{opacity:.3}}
+.off .cd{opacity:.55;filter:saturate(.3)}.off .av{background:linear-gradient(135deg,#9AA0AB,#5B616C)}
+.bdg{position:absolute;top:4px;left:4px;background:var(--gold);color:var(--navy);font-size:10px;font-weight:700;border-radius:8px;padding:0 5px;line-height:15px}
+.cur .cd{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 0 26px rgba(212,175,55,.6),0 12px 18px -6px rgba(0,0,0,.6);transform:translateY(-6px)}
+.boss .av{width:36px;height:36px;font-size:16px}.boss .cd{background:linear-gradient(180deg,#3A3014,#1A160B);border-color:var(--gold)}
+.side .av{background:linear-gradient(135deg,#A9C8FB,#3B82F6)}
+.stp{display:flex;align-items:center;gap:10px;margin:10px 2px 0}
+.stp .nm{font-size:14px}.stp .sm{margin-top:1px}
+.stp button{border:.5px solid var(--gl);background:transparent;color:var(--gold);border-radius:50%;width:36px;height:36px;flex-shrink:0;font-size:14px}
+.fl-l{counter-reset:f}.fl-l .it{display:flex;gap:10px;align-items:center;padding:9px 12px}
+.fl-l .no{width:22px;height:22px;border-radius:50%;border:.5px solid var(--gl);display:grid;place-items:center;font-size:11px;color:var(--gold);flex-shrink:0}
+.fl-l .it.cur{background:rgba(212,175,55,.08)}.fl-l .it.cur .no{background:var(--gold);color:var(--navy)}
 </style>
 </head>
 <body>
+<div id="scrim" hidden></div>
+<aside id="side"></aside>
 <div id="app"></div>
 <nav id="nav" hidden>
   <button data-t="bugun" class="on"><i>☀️</i>Bugun</button>
   <button data-t="qoralama"><i>✍️</i>Qoralamalar<span class="bd" id="bdq" hidden></span></button>
   <button data-t="yopish"><i>📕</i>Oy yopish</button>
-  <button data-t="agentlar"><i>🤖</i>Agentlar</button>
+  <button data-t="agentlar"><i>🏛</i>Agentlar</button>
 </nav>
 <div id="toast" hidden></div>
 <div id="sheet" class="sheet" hidden><div id="sheetIn"></div></div>
@@ -131,6 +213,7 @@ function deviceName() {
   return (m ? m[1].replace(/Build.*/, "").trim() : /iPhone/.test(ua) ? "iPhone" : "Brauzer") + (matchMedia("(display-mode: standalone)").matches ? " · ilova" : "");
 }
 function showLogin(note = "") {
+  document.body.classList.add("lo"); sideOpen(false);
   $("#nav").hidden = true;
   $("#app").innerHTML = `<div class="login">
     <img class="logo" src="icon-192.png" alt="">
@@ -165,15 +248,18 @@ function render() {
   const n = (S.drafts?.qoralamalar ?? []).length;
   $("#bdq").hidden = !n; $("#bdq").textContent = n;
   const proj = (S.projects || []).find((p) => p.faol);
-  const title = { bugun: "Bugun", qoralama: "Qoralamalar", yopish: "Oy yopish", agentlar: "Agentlar" }[TAB];
-  const head = `<div class="top"><div><div class="brand">FI AGENTS${proj ? " · " + esc(proj.nom).toUpperCase() : ""}</div><h1>${title}</h1></div>
+  const title = { bugun: "Bugun", qoralama: "Qoralamalar", yopish: "Oy yopish", agentlar: "Agentlar", bot: esc(BTITLE) }[TAB] ?? "";
+  const head = `<div class="top"><div class="tl"><button class="hb" id="hb" aria-label="Menyu">☰</button><div><div class="brand">FI AGENTS${proj ? " · " + esc(proj.nom).toUpperCase() : ""}</div><h1>${title}</h1></div></div>
     <div>${(S.projects || []).length > 1 ? `<button class="pill" id="proj">🔀 Loyiha</button> ` : ""}<button class="pill" id="menu">⋯</button></div></div>`;
-  const body = { bugun: viewToday, qoralama: viewDrafts, yopish: viewClose, agentlar: viewAgents }[TAB]();
+  if (!{ bugun: 1, qoralama: 1, yopish: 1, agentlar: 1, bot: 1 }[TAB]) TAB = "bugun";
+  const body = { bugun: viewToday, qoralama: viewDrafts, yopish: viewClose, agentlar: viewAgents, bot: viewBot }[TAB]();
   // Yozilayotgan matn yangilanishda yo'qolmasin
   const keep = [...document.querySelectorAll("textarea[id]")].map((t) => [t.id, t.value]);
   $("#app").innerHTML = head + body;
   keep.forEach(([id, v]) => { const t = document.getElementById(id); if (t && v) t.value = v; });
-  bind();
+  document.body.classList.remove("lo"); bind(); bindSide(); $("#hb").onclick = () => sideOpen(true);
+  if (TAB === "agentlar") bindOrg(); else { clearInterval(FTIMER); cancelAnimationFrame(SWAY); }
+  if (TAB === "bot") bindBot();
 }
 
 function viewToday() {
@@ -238,23 +324,254 @@ function viewClose() {
   }).join("") + `</div>`).join("");
 }
 
+// ---------- 🏛 Agentlar: 3D ork struktura va ish ketma-ketligi ----------
+const ONODE = {
+  rahbar: { x: 180, y: 78, n: "Rahbar", r: "BOSHQARUV", rol: "Topshiriq beradi, natijani ✅ tasdiqlaydi", boss: 1 },
+  hofiz: { x: 40, y: 182, n: "Hofiz", r: "FI GUARD", rol: "Maxfiylik: nomlar va raqamlarni niqoblaydi" },
+  doniyor: { x: 110, y: 182, n: "Doniyor", r: "FI PROFILE", rol: "Biznes profili va biznes xaritasi" },
+  timur: { x: 180, y: 182, n: "Timur", r: "FI PROJECTS", rol: "Loyiha menejeri, dispetcher: ishni taqsimlaydi" },
+  malika: { x: 250, y: 182, n: "Malika", r: "FI PEOPLE", rol: "Jamoa holati, bilim va malaka (HR)", side: 1 },
+  ustoz: { x: 320, y: 182, n: "Ustoz", r: "FI ACADEMY", rol: "Darslar va kutubxona: jamoani o'rgatadi", side: 1 },
+  kamila: { x: 52, y: 330, n: "Kamila", r: "FI CLOSE", rol: "Oy yopish: P&L, balans, pul oqimi" },
+  odil: { x: 132, y: 330, n: "Odil", r: "FI RECON", rol: "Kontragentlar bilan solishtirma (sverka)" },
+  nozima: { x: 268, y: 330, n: "Nozima", r: "FI PLAN", rol: "Reja-fakt va byudjet tahlili" },
+  amin: { x: 61, y: 462, n: "Amin", r: "FI TREASURY", rol: "G'aznachilik: pul qoldig'i va to'lovlar" },
+  hakim: { x: 180, y: 462, n: "Hakim", r: "FI STANDARDS", rol: "Soliq va standartlar (IFRS, NSBU)" },
+  sardor: { x: 299, y: 462, n: "Sardor", r: "FI BRIEF", rol: "Rahbariyat uchun haftalik xulosa" },
+};
+const PLATES = [
+  [12, 250, 160, 104, "Hisob va nazorat", "+ Nazira"], [188, 250, 160, 104, "Reja va tahlil", "+ Nafisa"],
+  [8, 382, 106, 104, "G'aznachilik", "+ Jasur, Sobir"], [127, 382, 106, 104, "Soliq", "+ Farida"], [246, 382, 106, 104, "Rahbariyatga", ""],
+];
+const TREE = "M180,78V132M40,132H320M40,132V182M110,132V182M250,132V182M320,132V182M180,132V182" +
+  "M180,182V236M52,236H268M52,236V330M132,236V330M268,236V330M180,236V368M61,368H299M61,368V462M180,368V462M299,368V462";
+const FLOW = [
+  ["rahbar", "timur", "Topshiriq va kun rejasi"],
+  ["timur", "hofiz", "Maxfiylik tekshiruvi: nomlar kodlanadi"],
+  ["hofiz", "doniyor", "Biznes profili va xaritani yangilash"],
+  ["doniyor", "kamila", "Oy yopish: P&L va balans"],
+  ["kamila", "odil", "Kontragentlar bilan solishtirma"],
+  ["odil", "nozima", "Reja-fakt tahlili"],
+  ["nozima", "amin", "Pul oqimi va to'lovlar"],
+  ["amin", "hakim", "Soliq va standartlarga moslik"],
+  ["hakim", "sardor", "Rahbariyat uchun xulosa"],
+  ["sardor", "rahbar", "Hisobot → ✅ tasdiq"],
+];
+let FSTEP = 0, FPLAY = !matchMedia("(prefers-reduced-motion: reduce)").matches, FTIMER = 0, SWAY = 0, DRAG = null;
+const ZBASE = { z: 0 };
+
+function agInfo(id) {
+  if (id === "rahbar") return { st: "on", tasdiq: (S?.pending || []).length, holat: "Rahbar" };
+  const a = (S?.office?.agentlar || []).find((x) => x.agent === id);
+  if (!a) return { st: ["timur", "hofiz"].includes(id) ? "on" : "off", holat: ["timur", "hofiz"].includes(id) ? "doim ishlaydi" : "o'chiq" };
+  const h = a.oxirgi?.holat;
+  const st = a.chaqiruv || h === "ishlayapti" ? "run" : h === "xato" || h === "toxtatildi" ? "err" : a.yoqilgan ? "on" : "off";
+  return { st, a, tasdiq: a.tasdiq || 0, holat: { run: "ishlayapti", err: "to'xtagan", on: "yoqilgan", off: "o'chiq" }[st] };
+}
+
+function orgHtml() {
+  const nodes = Object.entries(ONODE).map(([id, o]) => {
+    const i = agInfo(id);
+    return `<div class="nd ${i.st}${o.boss ? " boss" : ""}${o.side ? " side" : ""}" data-nd="${id}" style="left:${o.x}px;top:${o.y}px">
+      <div class="sh"></div><div class="bb"><div class="cd">${i.tasdiq ? `<span class="bdg">${i.tasdiq}</span>` : ""}<i class="dt"></i>
+      <div class="av">${o.boss ? "★" : o.n[0]}</div><div class="n1">${o.n}</div><div class="n2">${o.r}</div></div></div></div>`;
+  }).join("");
+  const plates = PLATES.map(([x, y, w, h, n, v]) => `<div class="plt" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"><span>${n}</span></div>`).join("");
+  return `<div class="org" id="org"><div class="ttl">TASHKILIY TUZILMA · 3D</div>
+    <div class="lg"><span><i style="background:#34C77B"></i>yoqilgan</span><span><i style="background:var(--blue)"></i>ishlayapti</span><span><i style="background:var(--steel)"></i>o'chiq</span></div>
+    <div class="brd" id="brd">${plates}<svg class="ln" width="360" height="500" viewBox="0 0 360 500"><path d="${TREE}"/>
+      <path class="fl" id="fl" d=""/><circle class="tok2" id="tok2" r="9" cx="0" cy="0"/><circle class="tok" id="tok" r="4.5" cx="0" cy="0"/></svg>${nodes}</div></div>
+    <div class="stp"><button id="fplay">${FPLAY ? "❚❚" : "▶"}</button><div class="mid"><div class="nm" id="fcap"></div><div class="sm" id="fsub"></div></div></div>`;
+}
+
 function viewAgents() {
-  const ags = S.office?.agentlar || [];
   const opts = (S.callable || []).map((a) => `<option value="${a.id}">${esc(a.nom)}</option>`).join("");
-  let h = `<div class="box"><div class="it"><div class="nm">💬 Agentga topshiriq</div>
-    <select id="ag" style="margin-top:8px">${opts}</select>
+  let h = orgHtml();
+  h += `<h2>Ish oqimi · ketma-ketlik</h2><div class="box fl-l">` + FLOW.map(([a, b, t], k) => {
+    const i = agInfo(b);
+    return `<div class="it${k === FSTEP ? " cur" : ""}" data-fs="${k}"><span class="no">${k + 1}</span><div class="mid"><div style="font-size:14px">${ONODE[a].n} → <b style="color:var(--gold);font-weight:600">${ONODE[b].n}</b></div><div class="sm">${esc(t)}</div></div>
+      <span class="pl ${{ run: "b", err: "r", on: "g", off: "n" }[i.st]}">${i.holat}</span></div>`;
+  }).join("") + `</div>`;
+  h += `<h2>Agentga topshiriq</h2><div class="box"><div class="it">
+    <select id="ag">${opts}</select>
     <textarea id="q" style="margin-top:8px" placeholder="Masalan: noyabr oyi uchun Schoolify sverkasini qil"></textarea>
-    <div class="act"><button id="callBtn">Yuborish</button><span class="sm" style="align-self:center">${S.calls_left != null ? `bugun yana ${S.calls_left} ta` : ""}</span></div></div></div>`;
-  h += `<h2>Jamoa</h2><div class="box">` + ags.map((a) => {
-    const c = a.chaqiruv ? `<span class="pl b">ishlayapti</span>` : a.oxirgi?.holat === "xato" || a.oxirgi?.holat === "toxtatildi" ? `<span class="pl r">to'xtagan</span>`
-      : a.tasdiq ? `<span class="pl a">${a.tasdiq} tasdiq</span>` : a.yoqilgan ? `<span class="pl g">yoqilgan</span>` : `<span class="pl n">o'chiq</span>`;
-    const j = a.oxirgi_javob;
-    return `<div class="it"><div class="row"><div class="mid"><div class="nm">${esc(a.nom)}</div>
-      <div class="sm">${a.oxirgi ? "oxirgi ish " + when(a.oxirgi.boshlandi) : "hali ishlamagan"}</div></div>${c}</div>
-      ${j ? `<details style="margin-top:6px"><summary class="sm">Oxirgi javob · ${when(j.vaqt)}</summary><div class="quote"><div class="me">${esc(j.savol)}</div>${rich(j.javob)}</div></details>` : ""}</div>`;
-  }).join("") + `</div><p class="sm" style="text-align:center;margin-top:14px">Agentni yoqish/o'chirish hozircha Telegram botda.</p>`;
+    <div class="act"><button id="callBtn">Yuborish</button><span class="sm" style="align-self:center">${S.calls_left != null ? `bugun yana ${S.calls_left} ta` : ""}</span></div></div></div>
+    <p class="sm" style="text-align:center;margin-top:14px">Agentni bosing — batafsil. Barmoq bilan surib aylantiring. 2-to'lqin (hali qurilmagan): Nazira, Nafisa, Jasur, Sobir, Farida, Sharif. Yoqish/o'chirish: chap menyu → 👥 Jamoa holati.</p>`;
   return h;
 }
+
+function fitOrg() {
+  const org = $("#org"), brd = $("#brd"); if (!org) return;
+  const w = org.clientWidth, s = Math.min(1.55, (w - 8) / 360), a = 46;
+  const h = Math.round(500 * Math.cos(a * Math.PI / 180) * s + 80 * s);
+  org.style.height = h + "px";
+  brd.style.setProperty("--s", s); brd.style.setProperty("--a", a + "deg"); brd.style.setProperty("--z", ZBASE.z + "deg");
+  brd.style.setProperty("--ty", (h - 500 - 16 * s) + "px");
+}
+
+function flowStep(k) {
+  FSTEP = (k + FLOW.length) % FLOW.length;
+  const [a, b, t] = FLOW[FSTEP], A = ONODE[a], B = ONODE[b], ib = agInfo(b);
+  const fl = $("#fl"); if (!fl) return;
+  fl.setAttribute("d", `M${A.x},${A.y}L${B.x},${B.y}`);
+  fl.classList.toggle("skip", ib.st === "off");
+  const tok = $("#tok"), tok2 = $("#tok2");
+  tok.style.transition = tok2.style.transition = "none";
+  tok.style.transform = tok2.style.transform = `translate(${A.x}px,${A.y}px)`;
+  tok.getBoundingClientRect();
+  tok.style.transition = tok2.style.transition = "";
+  tok.style.transform = tok2.style.transform = `translate(${B.x}px,${B.y}px)`;
+  document.querySelectorAll(".nd.cur").forEach((n) => n.classList.remove("cur"));
+  document.querySelector(`[data-nd="${b}"]`)?.classList.add("cur");
+  document.querySelectorAll("[data-fs]").forEach((n) => n.classList.toggle("cur", +n.dataset.fs === FSTEP));
+  $("#fcap").innerHTML = `${FSTEP + 1}/${FLOW.length} · ${ONODE[a].n} → <b style="color:var(--gold)">${ONODE[b].n}</b>`;
+  $("#fsub").textContent = t + (ib.st === "off" ? " · agent o'chiq — bu qadam o'tkazib yuboriladi" : ib.st === "run" ? " · hozir ishlayapti" : "");
+}
+
+function orgLoop() {
+  clearInterval(FTIMER); cancelAnimationFrame(SWAY);
+  if (TAB !== "agentlar" || !$("#org")) return;
+  if (FPLAY) FTIMER = setInterval(() => { if (document.visibilityState === "visible") flowStep(FSTEP + 1); }, 2600);
+  if (!FPLAY) return;
+  const t0 = performance.now();
+  const tick = (t) => {
+    const brd = $("#brd"); if (!brd || TAB !== "agentlar") return;
+    if (!DRAG) brd.style.setProperty("--z", (ZBASE.z + Math.sin((t - t0) / 2600) * 7).toFixed(2) + "deg");
+    SWAY = requestAnimationFrame(tick);
+  };
+  SWAY = requestAnimationFrame(tick);
+}
+
+function bindOrg() {
+  const org = $("#org"); if (!org) return;
+  fitOrg(); flowStep(FSTEP); orgLoop();
+  $("#fplay").onclick = () => { FPLAY = !FPLAY; $("#fplay").textContent = FPLAY ? "❚❚" : "▶"; orgLoop(); };
+  document.querySelectorAll("[data-fs]").forEach((n) => (n.onclick = () => flowStep(+n.dataset.fs)));
+  org.onpointerdown = (e) => { DRAG = { x: e.clientX, z: ZBASE.z, moved: false }; };
+  org.onpointermove = (e) => {
+    if (!DRAG) return;
+    const dx = e.clientX - DRAG.x; if (Math.abs(dx) > 6) DRAG.moved = true;
+    ZBASE.z = Math.max(-35, Math.min(35, DRAG.z + dx * 0.25));
+    $("#brd").style.setProperty("--z", ZBASE.z + "deg");
+  };
+  const up = () => { setTimeout(() => (DRAG = null), 0); };
+  org.onpointerup = up; org.onpointerleave = up; org.onpointercancel = up;
+  document.querySelectorAll("[data-nd]").forEach((n) => (n.onclick = () => { if (!DRAG?.moved) nodeSheet(n.dataset.nd); }));
+}
+addEventListener("resize", () => fitOrg());
+
+function nodeSheet(id) {
+  const o = ONODE[id], i = agInfo(id), a = i.a, j = a?.oxirgi_javob;
+  const can = (S.callable || []).some((c) => c.id === id);
+  const steps = FLOW.map((f, k) => f[1] === id ? `${k + 1}-qadam: ${ONODE[f[0]].n} dan oladi — ${f[2]}` : null).filter(Boolean);
+  $("#sheetIn").innerHTML = `<h3>${esc(a?.nom || (o.n + " · " + o.r))}</h3><p>${esc(o.rol)}</p>
+    <div class="row" style="gap:6px;flex-wrap:wrap"><span class="pl ${{ run: "b", err: "r", on: "g", off: "n" }[i.st]}">${i.holat}</span>${i.tasdiq ? `<span class="pl a">${i.tasdiq} tasdiq kutmoqda</span>` : ""}</div>
+    ${steps.length ? `<p style="margin-top:10px;color:var(--ivory);font-size:13.5px">${steps.map(esc).join("<br>")}</p>` : ""}
+    ${a?.oxirgi ? `<p class="sm" style="margin-top:6px">Oxirgi ish ${when(a.oxirgi.boshlandi)}${a.oxirgi.davr ? " · " + esc(a.oxirgi.davr) : ""}</p>` : ""}
+    ${j ? `<div class="quote" style="max-height:34vh;overflow:auto"><div class="me">${esc(j.savol)}</div>${rich(j.javob)}</div>` : ""}
+    <div class="act">${can ? `<button id="ndCall">💬 Topshiriq berish</button>` : ""}${id === "rahbar" ? `<button id="ndPend">📋 Tasdiqlar</button>` : ""}<button class="sec" id="shX">Yopish</button></div>`;
+  $("#sheet").hidden = false;
+  $("#shX").onclick = () => ($("#sheet").hidden = true);
+  const c = $("#ndCall"); if (c) c.onclick = () => { $("#sheet").hidden = true; $("#ag").value = id; $("#q").focus(); $("#q").scrollIntoView({ block: "center" }); };
+  const p = $("#ndPend"); if (p) p.onclick = () => { $("#sheet").hidden = true; goTab("bugun"); };
+}
+
+// ---------- Chap menyu: botdagi hamma bo'limlar ----------
+const MENU = [
+  ["Ilova", [["☀️", "Bugun", "t:bugun"], ["✍️", "Qoralamalar", "t:qoralama"], ["📕", "Oy yopish", "t:yopish"], ["🏛", "Agentlar · tuzilma", "t:agentlar"]]],
+  ["🏢 FI Agents", [["📊", "Panel", "nav:panel"], ["👥", "Jamoa holati", "nav:team"], ["💬", "Agentni chaqirish", "nav:call"],
+    ["📋", "Tasdiqlar", "nav:pending"], ["⚠️", "Vazifalar", "nav:tasks"], ["📕", "Oy yopish va o'zgarishlar", "nav:close"],
+    ["🗺", "Biznes xaritasi va savollar", "nav:map"], ["📚", "O'rgatish (Ustoz)", "nav:teach"], ["🔀", "Loyiha", "nav:proj"]]],
+  ["🤖 Claude", [["🤖", "Claude menyusi", "c:home"], ["✍️", "Yozish", "c:write"], ["👥", "Suhbatlar", "c:chats"], ["🔒", "Ruxsat", "nav:rux"],
+    ["🧭", "Suhbat turlari", "nav:turi"], ["👁", "Kuzatuv", "nav:watch"], ["📋", "Xulosa", "nav:digest"], ["💡", "Tavsiya", "c:tavsiya"],
+    ["🗂", "Arxiv", "c:arxiv"], ["📣", "Kanal", "c:kanal"]]],
+  ["Boshqa", [["🏠", "Bosh menyu", "nav:home"], ["📘", "Ko'rsatma", "u:../?p=korsatma&b=fi"], ["📱", "Qurilmalar va chiqish", "x:dev"]]],
+];
+let BM = [], BSEQ = 1000, BTITLE = "Bot", BKEY = "", BREP = null, BBUSY = false;
+
+function sideHtml() {
+  const proj = (S?.projects || []).find((p) => p.faol);
+  return `<div class="sb"><img src="icon-192.png" alt=""><div><b>FI AGENTS</b><span>${proj ? esc(proj.nom) : "Moliya agentlari"}</span></div></div>` +
+    MENU.map(([h, items]) => `<h4>${h}</h4>` + items.map(([i, n, k]) =>
+      `<button data-m="${esc(k)}" data-n="${esc(n)}" class="${(k === "t:" + TAB) || (TAB === "bot" && k === BKEY) ? "on" : ""}"><i>${i}</i>${esc(n)}</button>`).join("")).join("");
+}
+function sideOpen(v) { $("#side").classList.toggle("open", v); $("#scrim").hidden = !v; }
+$("#scrim").onclick = () => sideOpen(false);
+function bindSide() {
+  $("#side").innerHTML = sideHtml();
+  document.querySelectorAll("#side [data-m]").forEach((b) => (b.onclick = () => {
+    const k = b.dataset.m; sideOpen(false);
+    if (k.startsWith("t:")) return goTab(k.slice(2));
+    if (k.startsWith("u:")) return void open(k.slice(2), "_blank");
+    if (k === "x:dev") return $("#menu").click();
+    BM = []; BREP = null; BTITLE = b.dataset.n; BKEY = k; goTab("bot"); botPress(k, null);
+  }));
+}
+function goTab(t) { TAB = t; if (t !== "bot") localStorage.setItem("fi_tab", t); FEED_N = 8; render(); scrollTo(0, 0); }
+
+// Telegram HTML → xavfsiz HTML (faqat b, i, u, s, code, pre, blockquote, a)
+function tgHtml(s) {
+  const root = new DOMParser().parseFromString("<div>" + String(s ?? "") + "</div>", "text/html").body.firstChild;
+  const M = { b: "b", strong: "b", i: "i", em: "i", u: "u", ins: "u", s: "s", strike: "s", del: "s", code: "code", pre: "pre", blockquote: "blockquote" };
+  const out = (n) => [...(n?.childNodes || [])].map((c) => {
+    if (c.nodeType === 3) return esc(c.textContent);
+    if (c.nodeType !== 1) return "";
+    const t = c.tagName.toLowerCase(), inner = out(c);
+    if (t === "a") { const h = c.getAttribute("href") || ""; return /^(https?:|tg:)/i.test(h) ? `<a href="${esc(h)}" target="_blank" rel="noopener">${inner}</a>` : inner; }
+    return M[t] ? `<${M[t]}>${inner}</${M[t]}>` : inner;
+  }).join("");
+  return out(root);
+}
+const plain = (s) => new DOMParser().parseFromString("<div>" + String(s ?? "") + "</div>", "text/html").body.textContent;
+
+function kbHtml(m) {
+  const rows = m.kb?.inline_keyboard; if (!rows?.length) return "";
+  return `<div class="kb">` + rows.map((r) => `<div class="kr">` + r.map((b) => {
+    if (b.callback_data) return `<button data-cb="${esc(b.callback_data)}" data-mid="${m.id}">${esc(b.text)}</button>`;
+    const u = b.url || b.web_app?.url || b.login_url?.url;
+    return u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(b.text)}</a>` : `<button disabled>${esc(b.text)}</button>`;
+  }).join("") + `</div>`).join("") + `</div>`;
+}
+function viewBot() {
+  const ph = BREP?.kb?.input_field_placeholder || "Botga yozing: savol, «Kamila, …», «Aliga yoz: …»";
+  return (BM.length ? BM.map((m) => `<div class="bm${m.nw ? " nw" : ""}" id="bm${m.id}"><div class="tx">${tgHtml(m.text)}</div>${kbHtml(m)}</div>`).join("")
+    : `<div class="empty">${BBUSY ? `<span class="spin"></span> Yuklanmoqda…` : "Chap menyudan bo'limni tanlang yoki pastga yozing."}</div>`) +
+    `<div class="comp">${BREP ? `<div class="rep"><span>↩️ Javob: ${esc(plain(BREP.text).split("\n")[0])}</span><button id="brx">✕</button></div>` : ""}
+     <div class="rw"><textarea id="bq" placeholder="${esc(ph)}"></textarea><button class="btn" id="bqs">${BBUSY ? `<span class="spin"></span>` : "➤"}</button></div></div>`;
+}
+function bindBot() {
+  document.querySelectorAll("[data-cb]").forEach((b) => (b.onclick = () => {
+    const m = BM.find((x) => x.id == b.dataset.mid); botPress(b.dataset.cb, m, b);
+  }));
+  const x = $("#brx"); if (x) x.onclick = () => { BREP = null; render(); };
+  const s = $("#bqs"); if (s) s.onclick = () => {
+    const t = $("#bq").value.trim(); if (!t || BBUSY) return;
+    $("#bq").value = ""; BM.push({ id: ++BSEQ, text: `<i>Siz:</i> ${esc(t)}`, kb: null, me: 1 }); botSend({ text: t, reply: BREP ? plain(BREP.text) : "" });
+  };
+}
+async function botSend(body, btn) {
+  BBUSY = true; if (btn) btn.disabled = true; render();
+  try {
+    const r = await api("bot", { ...body, seq: BSEQ });
+    BSEQ = Math.max(BSEQ, r.seq || 0);
+    BM.forEach((m) => (m.nw = false));
+    let last = null;
+    for (const o of r.out || []) {
+      if (o.del) { BM = BM.filter((m) => m.id !== o.id); continue; }
+      const k = BM.findIndex((m) => m.id === o.id);
+      const m = { id: o.id, text: o.text, kb: o.kb, nw: true };
+      if (o.edit && k >= 0) BM[k] = m; else BM.push(m);
+      last = m;
+    }
+    BREP = last?.kb?.force_reply ? last : (body.text ? null : BREP);
+    if (r.toast) toast(r.toast);
+    if (!(r.out || []).length && !r.toast) toast("✅ Bajarildi");
+    if (last) setTimeout(() => document.getElementById("bm" + last.id)?.scrollIntoView({ behavior: "smooth", block: last.kb?.force_reply ? "end" : "nearest" }), 30);
+    if (BREP) setTimeout(() => $("#bq")?.focus(), 60);
+  } catch (e) { if (e.message !== "kirish") toast(e.message, true); }
+  finally { BBUSY = false; if (btn) btn.disabled = false; render(); }
+}
+const botPress = (data, m, btn) => botSend({ data, mid: m?.id || 0, old: m ? plain(m.text) : "" }, btn);
 
 const AGN = {};
 const agentName = (a) => a ? (AGN[a] || a) : "";
@@ -359,14 +676,14 @@ async function load(force = false) {
     if (e.message !== "kirish" && !S) $("#app").innerHTML = `<div class="login"><div class="brand">FI AGENTS</div><p>${esc(e.message)}</p><p><button class="btn" onclick="load(true)">Qayta urinish</button></p></div>`;
   } finally { busy = false; }
 }
-document.querySelectorAll("nav button").forEach((b) => (b.onclick = () => { TAB = b.dataset.t; localStorage.setItem("fi_tab", TAB); FEED_N = 8; render(); scrollTo(0, 0); }));
+document.querySelectorAll("nav button").forEach((b) => (b.onclick = () => goTab(b.dataset.t)));
 
 function start() {
   if (!TOKEN) { showLogin(); return; }
   $("#app").innerHTML = `<div class="login"><div class="brand">FI AGENTS</div><p>Yuklanmoqda…</p></div>`;
   load(true);
 }
-setInterval(() => { if (TOKEN && document.visibilityState === "visible" && $("#sheet").hidden && document.activeElement?.tagName !== "TEXTAREA") load(); }, 30000);
+setInterval(() => { if (TOKEN && !BBUSY && document.visibilityState === "visible" && $("#sheet").hidden && document.activeElement?.tagName !== "TEXTAREA") load(); }, 30000);
 document.addEventListener("visibilitychange", () => { if (TOKEN && document.visibilityState === "visible") load(); });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 
