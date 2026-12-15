@@ -848,7 +848,7 @@ function bindRail() {
   $("#rail").innerHTML = `<h4><span>📞 Agentga qo'ng'iroq</span><button id="rX" aria-label="Yopish">✕</button></h4>` +
     list.map((a) => `<button class="ra ${a.st === "off" ? "off" : a.st}" data-call="${esc(a.id)}"><span class="av">${a.id === "miya" ? "✦" : esc(a.short[0])}<i class="dt"></i></span>
       <span class="mid"><span class="nm" style="display:block">${esc(a.short)}</span><span class="sm">${esc(a.role)}</span></span><span class="ph">📞</span></button>`).join("") +
-    `<div class="nt">Agentni tanlang va ovoz bilan gapiring: savolingiz yoziladi, agent javobini ovozda o'qib beradi. Agent o'z ovozida (ayol agent — ayol ovozida) javob beradi, ovoz bepul. Bepul yo'lda javob taxminan 1 daqiqada keladi.${S?.calls_left != null ? `<br>Bugun yana <b style="color:var(--gold)">${S.calls_left}</b> ta chaqiruv.` : ""}</div>`;
+    `<div class="nt">Agentni tanlang va ovoz bilan gapiring: savolingiz yoziladi, agent javobini ovozda o'qib beradi. Agent o'z ovozida (ayol agent — ayol ovozida) javob beradi, ovoz bepul. Javob odatda bir necha soniyada keladi.${S?.calls_left != null ? `<br>Bugun yana <b style="color:var(--gold)">${S.calls_left}</b> ta chaqiruv.` : ""}</div>`;
   $("#rX").onclick = () => railOpen(false);
   document.querySelectorAll("[data-call]").forEach((b) => (b.onclick = () => { railOpen(false); callOpen(b.dataset.call); }));
 }
@@ -981,6 +981,21 @@ async function ask(text) {
   const c = CALL; if (!c) return;
   c.note = ""; c.log.push({ t: text }); c.phase = "send"; callDraw();
   try {
+    // ⚡ Avval tezkor yo'l (Groq, bepul, bir necha soniya). Ishlamasa — odatdagi agent chaqiruvi (~1 daqiqa).
+    c.phase = "wait"; c.wait0 = Date.now(); callDraw();
+    const hist = [];
+    for (let i = 0; i + 1 < c.log.length - 1; i++) if (!c.log[i].a && c.log[i + 1].a) hist.push({ q: c.log[i].t, a: c.log[i + 1].t });
+    const f = await api("voice_ask", { agent: c.agent, text, history: hist.slice(-4) }).catch(() => ({}));
+    if (CALL !== c) return;
+    if (f.fast && f.javob) {
+      c.phase = "speak"; c.lastA = f.javob; c.log.push({ a: true, t: f.javob }); callDraw();
+      await tone([[880, .1], [1175, .12]]);
+      if (CALL !== c || c.phase === "listen") return;
+      await say(f.javob);
+      if (CALL === c && c.phase === "speak") { c.phase = "idle"; callDraw(); }
+      return;
+    }
+    c.phase = "send"; callDraw();
     const r = await api("call", { agent: c.agent, text, ovoz: true });
     if (CALL !== c) return;
     if (!r.id || !r.dispatched) { c.phase = "idle"; c.log.push({ a: true, t: r.natija || "Javob ertalabki ishda keladi." }); callDraw(); return; }
