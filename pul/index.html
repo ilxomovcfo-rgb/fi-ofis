@@ -423,7 +423,7 @@ function pfReja() {
   };
   return `<div class="act" style="margin:0 0 4px"><button data-pfedit="reja:0">➕ Reja qo'shish</button></div>
     <p class="sm" style="margin:6px 4px">Har oy takrorlanadigan daromad va xarajatlar. Daromad o'zgarsa (masalan, fevraldan oshsa) — ikki qator: «… gacha» va «… dan».</p>` +
-    grp("kirim", "➕ Daromad") + grp("chiqim", "➖ Xarajat");
+    grp("kirim", "➕ Daromad") + grp("chiqim", "➖ Xarajat") + pfYillik();
 }
 
 function pfMaqsad() {
@@ -672,6 +672,31 @@ function katList(tur) {
   const all = [...new Set([...(PF_KAT[tur] || []), ...(PF?.kategoriyalar || [])])];
   return `<datalist id="pfk">${all.map((k) => `<option value="${esc(k)}">`).join("")}</datalist>`;
 }
+// Oy tanlash: ikki ro'yxat (oy + yil) — Telegram ichidagi brauzer va eski telefonlarda ham ishlaydi (type=month emas)
+function oySel(id, v, bosh) {
+  const d = v ? String(v) : "", y0 = +String(PF?.oy || today()).slice(0, 4), y = d ? +d.slice(0, 4) : "", m = d ? +d.slice(5, 7) : "";
+  const yy = []; for (let i = y0 - 1; i <= y0 + 5; i++) yy.push(i); if (y && !yy.includes(y)) yy.push(y);
+  return `<div class="pfg" style="gap:6px"><select id="${id}_m">${bosh ? `<option value="">${bosh === true ? "muddatsiz" : bosh}</option>` : ""}${OY.map((o, i) => `<option value="${i + 1}"${m === i + 1 ? " selected" : ""}>${o}</option>`).join("")}</select>
+    <select id="${id}_y">${yy.map((x) => `<option value="${x}"${(y || y0) === x ? " selected" : ""}>${x}</option>`).join("")}</select></div>`;
+}
+const oyVal = (id) => { const m = $("#" + id + "_m").value; return m ? `${$("#" + id + "_y").value}-${String(m).padStart(2, "0")}-01` : ""; };
+// Yillik reja: tanlangan yilning har oyi uchun reja bandlari yig'indisi (kod — reja dan/gacha bo'yicha)
+let RJ_YIL = null;
+function pfYillik() {
+  const R = PF.reja || [], y0 = +String(PF.oy).slice(0, 4), yil = RJ_YIL || y0, k = PF.dash?.kurs || 0;
+  const uzs = (r) => r.valyuta === "USD" ? (k ? r.summa * k : 0) : Number(r.summa);
+  const faol = (r, m) => String(r.dan).slice(0, 7) <= m && (!r.gacha || String(r.gacha).slice(0, 7) >= m);
+  const rows = OY.map((o, i) => { const m = `${yil}-${String(i + 1).padStart(2, "0")}`, L = R.filter((r) => faol(r, m));
+    const ki = L.filter((r) => r.tur === "kirim").reduce((a, r) => a + uzs(r), 0), ch = L.filter((r) => r.tur === "chiqim").reduce((a, r) => a + uzs(r), 0);
+    return { m, o, ki, ch }; });
+  const tk = rows.reduce((a, r) => a + r.ki, 0), tc = rows.reduce((a, r) => a + r.ch, 0);
+  return `<h2>📆 Yillik reja</h2><div class="pft">${[y0, y0 + 1, y0 + 2].map((y) => `<button data-rjyil="${y}" class="${y === yil ? "on" : ""}">${y}</button>`).join("")}</div>
+    <div class="box"><table class="pftb"><tr><th>Oy</th><th>Daromad</th><th>Xarajat</th><th>Qoladi</th></tr>` +
+    rows.map((r) => `<tr><td>${r.o}</td><td>${mln(r.ki)}</td><td>${mln(r.ch)}</td><td class="${r.ki - r.ch < 0 ? "neg" : ""}"><b>${mln(r.ki - r.ch)}</b></td></tr>`).join("") +
+    `<tr class="tot"><td>${yil} jami</td><td>${mln(tk)}</td><td>${mln(tc)}</td><td class="${tk - tc < 0 ? "neg" : ""}">${mln(tk - tc)}</td></tr></table></div>
+    <div class="act"><button data-rjnew="${yil}">➕ ${yil} uchun reja</button></div>
+    <p class="sm" style="margin:6px 4px">Masalan: «Maosh, 15 mln, ${yil}-fevraldan» — fevraldan boshlab har oyga tushadi. Summa o'zgarsa, eski bandga «… gacha», yangisiga «… dan» qo'ying.</p>`;
+}
 const fld = (l, inp) => `<label class="pfl"><span>${l}</span>${inp}</label>`;
 const valSel = (v) => `<select id="pfV"><option value="UZS"${v !== "USD" ? " selected" : ""}>so'm</option><option value="USD"${v === "USD" ? " selected" : ""}>$ dollar</option></select>`;
 const delBtn = (tur, id) => id ? `<button class="red" id="pfDel" data-t="${tur}" data-i="${id}">🗑 O'chirish</button>` : "";
@@ -719,7 +744,7 @@ function pfRejaSheet(r) {
       ${fld("Nomi", `<input id="pfN" value="${esc(r.nom || "")}" placeholder="Kvartira ijarasi">`)}</div>
     <div class="pfg">${fld("Oyiga summa", `<input id="pfS" inputmode="decimal" value="${r.summa ?? ""}">`)}${fld("Valyuta", valSel(r.valyuta))}</div>
     ${fld("Kategoriya", `<input id="pfK" list="pfk" value="${esc(r.kategoriya || "")}" placeholder="Uy-joy">`)}${katList(r.tur || "chiqim")}
-    <div class="pfg">${fld("Qaysi oydan", `<input id="pfA" type="month" value="${String(r.dan || PF.oy).slice(0, 7)}">`)}${fld("Qaysi oygacha", `<input id="pfB" type="month" value="${r.gacha ? String(r.gacha).slice(0, 7) : ""}">`)}</div>
+    <div class="pfg">${fld("Qaysi oydan", oySel("pfA", r.dan || PF.oy))}${fld("Qaysi oygacha", oySel("pfB", r.gacha, true))}</div>
     <p class="sm">«gacha» bo'sh — muddatsiz.</p>
     ${fld("Har oy nechanchi kuni (to'lov yoki tushum kuni)", `<input id="pfKun" inputmode="numeric" value="${r.kun ?? ""}" placeholder="masalan, 5">`)}
     <label class="chk2"><input type="checkbox" id="pfMaj"${r.majburiy ? " checked" : ""}> Majburiy to'lov (ijara, kredit, kommunal) — kunlik limitdan oldin ayiriladi</label>
@@ -731,7 +756,7 @@ function pfRejaSheet(r) {
     if (!nom || !(summa > 0)) return toast("Nomi va summasini yozing", true);
     const m = (v) => v ? v + "-01" : "";
     await pfDo("pf_save", { tur: "reja", data: { id: r.id || null, tur: $("#pfT").value, nom, summa, valyuta: $("#pfV").value,
-      kategoriya: $("#pfK").value.trim() || nom, dan: m($("#pfA").value), gacha: m($("#pfB").value),
+      kategoriya: $("#pfK").value.trim() || nom, dan: oyVal("pfA"), gacha: oyVal("pfB"),
       kun: (() => { const k = parseInt($("#pfKun").value, 10); return k >= 1 && k <= 31 ? k : ""; })(), majburiy: $("#pfT").value === "chiqim" && $("#pfMaj").checked,
       obuna: $("#pfOb").checked, usul: $("#pfU").value } });
   });
@@ -743,7 +768,7 @@ function pfMaqsadSheet(g) {
   sheet(`<h3>🎯 ${g.id ? "Maqsadni tuzatish" : "Yangi maqsad"}</h3><p>Narxi va (bo'lsa) nasiya shartlari. Hisobni baza qiladi.</p>
     ${fld("Nomi", `<input id="pfN" value="${esc(g.nom || "")}" placeholder="MacBook Air M4">`)}
     <div class="pfg">${fld("Narxi", `<input id="pfS" inputmode="decimal" value="${g.summa ?? ""}">`)}${fld("Valyuta", valSel(g.valyuta))}</div>
-    <div class="pfg">${fld("Muddat (ixtiyoriy)", `<input id="pfM" type="month" value="${g.muddat ? String(g.muddat).slice(0, 7) : ""}">`)}${fld("Navbat", `<input id="pfQ" inputmode="numeric" value="${g.navbat ?? 100}">`)}</div>
+    <div class="pfg">${fld("Muddat (ixtiyoriy)", oySel("pfM", g.muddat, true))}${fld("Navbat", `<input id="pfQ" inputmode="numeric" value="${g.navbat ?? 100}">`)}</div>
     <h3 style="margin-top:12px;font-size:15px">💳 Nasiya variantlari</h3><p>Boshlang'ich · oylik to'lov · necha oy (narx valyutasida)</p>
     ${N.map((n, i) => `<div class="pfg3"><input id="nb${i}" inputmode="decimal" placeholder="boshlang'ich" value="${n.boshlangich ?? ""}"><input id="no${i}" inputmode="decimal" placeholder="oyiga" value="${n.oylik ?? ""}"><input id="nn${i}" inputmode="numeric" placeholder="oy" value="${n.oy ?? ""}"></div>`).join("")}
     ${fld("Izoh", `<input id="pfI" value="${esc(g.izoh || "")}" placeholder="ixtiyoriy">`)}
@@ -752,7 +777,7 @@ function pfMaqsadSheet(g) {
     if (!nom || !(summa > 0)) return toast("Nomi va narxini yozing", true);
     const nasiya = [0, 1, 2].map((i) => ({ b: num($("#nb" + i).value), o: num($("#no" + i).value), n: parseInt($("#nn" + i).value, 10) }))
       .filter((x) => x.o > 0 && x.n > 0).map((x) => ({ nom: x.n + " oy", boshlangich: x.b > 0 ? x.b : 0, oylik: x.o, oy: x.n }));
-    await pfDo("pf_save", { tur: "maqsad", data: { id: g.id || null, nom, summa, valyuta: $("#pfV").value, muddat: $("#pfM").value ? $("#pfM").value + "-01" : "",
+    await pfDo("pf_save", { tur: "maqsad", data: { id: g.id || null, nom, summa, valyuta: $("#pfV").value, muddat: oyVal("pfM"),
       navbat: parseInt($("#pfQ").value, 10) || 100, nasiya, izoh: $("#pfI").value.trim() } });
   });
   const dn = $("#pfDone"); if (dn) dn.onclick = () => pfDo("pf_save", { tur: "maqsad", data: { ...g, nasiya: g.nasiya_kiritilgan, holat: "bajarildi" } }, "🎉 Maqsad bajarildi");
@@ -811,6 +836,8 @@ function bindPf() {
   document.querySelectorAll("[data-pft],[data-pfsub]").forEach((b) => (b.onclick = () => { PF_SUB = b.dataset.pft || b.dataset.pfsub; render(); scrollTo(0, 0); }));
   document.querySelectorAll("[data-pfadd]").forEach((b) => (b.onclick = () => pfAmalSheet({ tur: b.dataset.pfadd })));
   document.querySelectorAll("[data-pfedit]").forEach((b) => (b.onclick = (e) => { e.stopPropagation(); openEdit(b.dataset.pfedit); }));
+  document.querySelectorAll("[data-rjyil]").forEach((b) => (b.onclick = () => { RJ_YIL = +b.dataset.rjyil; render(); }));
+  document.querySelectorAll("[data-rjnew]").forEach((b) => (b.onclick = () => pfRejaSheet({ dan: b.dataset.rjnew + (b.dataset.rjnew == String(PF.oy).slice(0, 4) ? String(PF.oy).slice(4, 10) : "-01-01") })));
   document.querySelectorAll("[data-hs]").forEach((b) => (b.onclick = () => { HS_SUB = b.dataset.hs; localStorage.setItem("pul_hs", HS_SUB); PF_SUB = "tahlil"; render(); scrollTo(0, 0); }));
   document.querySelectorAll("[data-usul]").forEach((b) => (b.onclick = () => {
     const [tur, nom] = [b.dataset.tur, b.dataset.usul], yangi = b.dataset.cur === "hisoblash" ? "darhol" : "hisoblash";
