@@ -1161,13 +1161,15 @@ function showLogin(note = "") {
     <p>Telegram botda <b>💰 Shaxsiy moliya → 📱 Ilova · Excel</b> tugmasini bosing (yoki <b>/pul_ilova</b> yozing) va kelgan havolani <b>Chrome</b>'da oching.</p>
     <p class="sm">Bu ilova FI Agents ilovasidan alohida: biznes loyihalarini ko'rmaydi, FI ilovasi ham bu ma'lumotni ko'rmaydi.</p>
     <p><a class="btn" style="display:inline-block;text-decoration:none;margin-top:6px" href="https://t.me/FI_Agents_bot">Botni ochish</a></p>
-    <p style="margin-top:22px;font-size:13px">Havola kodi bormi? Shu yerga qo'ying:</p>
-    <input id="code" placeholder="havola yoki kod" autocomplete="off">
+    <p style="margin-top:22px;font-size:13px">Yoki botdagi <b>6 belgili kodni</b> shu yerga yozing:</p>
+    <input id="code" placeholder="masalan: K7P2MX" maxlength="200" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" style="text-align:center;font-size:22px;letter-spacing:.3em;text-transform:uppercase">
     <p><button class="btn" id="go" style="margin-top:10px">Kirish</button></p></div>`;
-  $("#go").onclick = () => { const v = $("#code").value.trim(); const m = v.match(/k=([0-9a-f]{32,})/i); login(m ? m[1] : v); };
+  $("#go").onclick = () => { const v = $("#code").value.trim(); const m = v.match(/k=([0-9a-z]+)/i); login(m ? m[1] : v.replace(/\s+/g, "")); };
+  $("#code").onkeydown = (e) => { if (e.key === "Enter") $("#go").click(); };
 }
 async function login(code) {
-  if (!/^[0-9a-f]{32,128}$/i.test(code || "")) { showLogin("Kod noto'g'ri."); return; }
+  // 6 belgili kod (harf va raqam, sql/062) yoki eski uzun kod
+  if (!/^[0-9a-z]{6}$/i.test(code || "") && !/^[0-9a-f]{32,128}$/i.test(code || "")) { showLogin("Kod 6 belgi bo'lishi kerak: harf va raqamlar."); return; }
   $("#app").innerHTML = `<div class="login"><div class="brand">SHAXSIY MOLIYA</div><p>Ulanmoqda…</p></div>`;
   try {
     const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json" },
@@ -1204,7 +1206,7 @@ function start() {
 document.addEventListener("visibilitychange", () => { if (TOKEN && document.visibilityState === "visible" && $("#sheet").hidden) pfLoad(); });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 
-const k = (location.hash.match(/k=([0-9a-f]+)/i) || [])[1];
+const k = (location.hash.match(/k=([0-9a-z]+)/i) || [])[1];
 if (k) { history.replaceState(null, "", location.pathname); login(k); } else start();
 
 </script>
