@@ -448,7 +448,13 @@ const valSel = (v) => `<select id="pfV"><option value="UZS"${v !== "USD" ? " sel
 const delBtn = (tur, id) => id ? `<button class="red" id="pfDel" data-t="${tur}" data-i="${id}">🗑 O'chirish</button>` : "";
 function pfBindDel() {
   const d = $("#pfDel"); if (!d) return;
-  d.onclick = () => { if (d.dataset.ok) return pfDo("pf_delete", { tur: d.dataset.t, id: +d.dataset.i }); d.dataset.ok = 1; d.textContent = "Rostdan o'chirilsinmi?"; };
+  // 1-bosish: tasdiq so'raladi (qizil «Ha, o'chirish»), 2-bosish: o'chiradi. Natija yoki xato toast'da ko'rinadi.
+  d.onclick = async () => {
+    if (!d.dataset.ok) { d.dataset.ok = 1; d.textContent = "🗑 Ha, o'chirish"; d.style.cssText = "background:#EF5B5B;color:#fff;border-color:#EF5B5B"; return; }
+    d.disabled = true;
+    try { await pfDo("pf_delete", { tur: d.dataset.t, id: +d.dataset.i }, d.dataset.t === "hisob" ? "🗄 Hamyon yopildi" : "🗑 O'chirildi"); }
+    finally { d.disabled = false; }
+  };
 }
 
 function pfAmalSheet(a) {
