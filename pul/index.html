@@ -124,6 +124,7 @@ nav .bd{position:absolute;top:0;left:calc(50% + 6px);background:var(--gold);colo
 .spark{display:block;width:100%;height:46px;margin-top:6px}
 .acc{display:flex;align-items:center;gap:10px}.acc i{font-style:normal;font-size:22px}
 .tr2{color:var(--b-tx);font-weight:600}
+.drl{cursor:pointer}.drl:active{background:rgba(247,245,239,.05)}
 .chk2{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px}.chk2 input{width:auto}
 @media(min-width:760px){body{max-width:760px;margin:0 auto}nav{max-width:760px;margin:0 auto;border-radius:16px 16px 0 0}
   .sheet{align-items:center;justify-content:center;padding:24px}.sheet>div{max-width:620px;border-radius:18px;border:.5px solid var(--gl)}}
@@ -424,16 +425,16 @@ function pfTahlil() {
   const t = PF.tahlil || {}, O = t.oylar || [], K = t.kategoriyalar || [], RF = t.reja_fakt || [];
   if (!O.length && !RF.length) return `<div class="box"><div class="empty">Tahlil uchun «🧾 Amallar» ga xarajat va daromadlarni yozib boring.</div></div>`;
   const mx = Math.max(1, ...O.map((o) => Math.max(o.kirim, o.chiqim)));
-  let h = `<h2>Oylar bo'yicha (haqiqiy)</h2><div class="box">` + O.slice().reverse().map((o) => `<div class="it"><div class="row"><div class="mid nm">${mon(o.oy)}</div>
+  let h = `<h2>Oylar bo'yicha (haqiqiy)</h2><div class="box">` + O.slice().reverse().map((o) => `<div class="it drl" data-drill="oy" data-k="${o.oy}"><div class="row"><div class="mid nm">${mon(o.oy)} ›</div>
       <span class="pl ${o.saldo >= 0 ? "g" : "r"}">${o.saldo >= 0 ? "+" : ""}${mln(o.saldo)}${o.jamgarish_foiz != null ? ` · ${o.jamgarish_foiz}%` : ""}</span></div>
       <div class="pfb"><i class="in" style="width:${o.kirim / mx * 100}%"></i></div><div class="pfb"><i style="width:${o.chiqim / mx * 100}%"></i></div>
       <div class="sm">kirim ${mln(o.kirim)} · chiqim ${mln(o.chiqim)}</div></div>`).join("") + `</div>`;
   const ch = RF.filter((r) => r.tur === "chiqim");
   if (ch.length) h += `<h2>Bu oy: reja va fakt</h2><div class="box"><table class="pftb"><tr><th>Kategoriya</th><th>Reja</th><th>Fakt</th><th>%</th></tr>` +
-    ch.map((r) => `<tr><td>${esc(r.kategoriya)}</td><td>${mln(r.reja)}</td><td>${mln(r.fakt)}</td><td class="${r.foiz > 100 || (!r.reja && r.fakt) ? "neg" : ""}">${r.foiz != null ? r.foiz + "%" : "rejasiz"}</td></tr>`).join("") + `</table></div>`;
+    ch.map((r) => `<tr class="drl" data-drill="kat" data-k="${esc(r.kategoriya)}" data-tur="chiqim"><td>${esc(r.kategoriya)} ›</td><td>${mln(r.reja)}</td><td>${mln(r.fakt)}</td><td class="${r.foiz > 100 || (!r.reja && r.fakt) ? "neg" : ""}">${r.foiz != null ? r.foiz + "%" : "rejasiz"}</td></tr>`).join("") + `</table></div>`;
   const kc = K.filter((k) => k.tur === "chiqim");
   if (kc.length) h += `<h2>Xarajat kategoriyalari</h2><div class="box"><table class="pftb"><tr><th>Kategoriya</th><th>Bu oy</th><th>3 oy o'rt.</th><th>12 oy</th></tr>` +
-    kc.map((k) => `<tr><td>${esc(k.kategoriya)}</td><td class="${k.ortacha_3 && k.shu_oy > k.ortacha_3 * 1.2 ? "neg" : ""}">${mln(k.shu_oy)}</td><td>${mln(k.ortacha_3)}</td><td>${mln(k.jami)}</td></tr>`).join("") + `</table></div>
+    kc.map((k) => `<tr class="drl" data-drill="kat" data-k="${esc(k.kategoriya)}" data-tur="chiqim" data-hammasi="1"><td>${esc(k.kategoriya)} ›</td><td class="${k.ortacha_3 && k.shu_oy > k.ortacha_3 * 1.2 ? "neg" : ""}">${mln(k.shu_oy)}</td><td>${mln(k.ortacha_3)}</td><td>${mln(k.jami)}</td></tr>`).join("") + `</table></div>
     <p class="sm" style="margin:6px 4px">Qizil — bu oy 3 oylik o'rtachadan 20%+ ko'p yoki rejadan oshgan.</p>`;
   return h;
 }
@@ -539,7 +540,36 @@ function pfSozSheet() {
   });
 }
 
+// 🔎 Drill-down: qator bosilsa — shu kategoriya/oyning reja bandlari va amallari; har biri bosilsa o'z hujjati (tahrir) ochiladi
+function pfDrill(kind, key, tur, hammasi) {
+  const oy = String(PF.oy).slice(0, 7);
+  const lc = (x) => String(x ?? "").toLowerCase();
+  const R = kind === "kat" ? (PF.reja || []).filter((r) => lc(r.kategoriya) === lc(key) && (!tur || r.tur === tur)) : [];
+  const A = (PF.amallar || []).filter((a) => kind === "oy" ? String(a.sana).slice(0, 7) === String(key).slice(0, 7) && a.tur !== "otkazma"
+    : lc(a.kategoriya) === lc(key) && (!tur || a.tur === tur) && (hammasi || String(a.sana).slice(0, 7) === oy));
+  const jami = A.reduce((t, a) => t + Number(a.summa_uzs) * (a.tur === "kirim" ? 1 : a.tur === "chiqim" ? -1 : 0), 0);
+  const it = (attr, l, sub, v, cls = "") => `<div class="it row drl" data-pfedit="${attr}"><div class="mid"><div>${l}</div><div class="sm">${sub}</div></div><b class="${cls}">${v}</b></div>`;
+  let h = `<h3>🔎 ${kind === "oy" ? mon(key) : esc(key)}</h3><p>${kind === "oy" ? "Shu oyning amallari" : hammasi ? "Shu kategoriya: reja va oxirgi amallar" : "Shu kategoriya: reja va bu oy amallari"}. Bosing — hujjat ochiladi.</p>`;
+  if (kind === "kat") h += `<h2>🗓 Reja</h2><div class="box">` + (R.length ? R.map((r) => it(`reja:${r.id}`, esc(r.nom), `${r.majburiy ? "🔒 majburiy · " : ""}${r.kun ? r.kun + "-kuni · " : ""}${mon(r.dan)} dan${r.gacha ? " " + mon(r.gacha) + " gacha" : ""}`, cur(r.summa, r.valyuta))).join("")
+    : `<div class="empty">Bu kategoriyada reja yo'q.</div>`) + `</div>`;
+  h += `<h2>🧾 Amallar${A.length ? " · " + A.length + " ta" : ""}</h2><div class="box">` + (A.length ? A.map((a) => it(`amal:${a.id}`, esc(a.kategoriya), `${when(a.sana + "T07:00:00Z").replace(/ \d\d:\d\d$/, "")}${a.izoh ? " · " + esc(a.izoh) : ""}`,
+      (a.tur === "kirim" ? "+" : "−") + cur(a.summa, a.valyuta), a.tur === "kirim" ? "pin" : "pout")).join("")
+    : `<div class="empty">Amal yo'q.</div>`) + `</div>`;
+  if (A.length) h += `<p class="sm" style="margin:8px 4px">Jami: <b>${money(Math.abs(jami))} so'm</b></p>`;
+  $("#sheetIn").innerHTML = h + `<div class="act" style="margin-top:12px"><button class="sec" id="shNo">Yopish</button></div>`;
+  $("#sheet").hidden = false; $("#shNo").onclick = () => ($("#sheet").hidden = true);
+  $("#sheetIn").querySelectorAll("[data-pfedit]").forEach((b) => (b.onclick = () => openEdit(b.dataset.pfedit)));
+}
+function openEdit(ref) {
+  const [t, id] = ref.split(":"), n = +id;
+  if (t === "amal") return pfAmalSheet((PF.amallar || []).find((x) => x.id === n) || {});
+  if (t === "reja") return pfRejaSheet((PF.reja || []).find((x) => x.id === n) || {});
+  if (t === "maqsad") return pfMaqsadSheet((PF.maqsadlar || []).find((x) => x.id === n) || {});
+  if (t === "hisob") return pfHisobSheet((PF.hisoblar || []).find((x) => x.id === n) || {});
+}
+
 function bindPf() {
+  document.querySelectorAll("#app [data-drill]").forEach((b) => (b.onclick = () => pfDrill(b.dataset.drill, b.dataset.k, b.dataset.tur, !!b.dataset.hammasi)));
   document.querySelectorAll("[data-pft],[data-pfsub]").forEach((b) => (b.onclick = () => { PF_SUB = b.dataset.pft || b.dataset.pfsub; render(); scrollTo(0, 0); }));
   document.querySelectorAll("[data-pfadd]").forEach((b) => (b.onclick = () => pfAmalSheet({ tur: b.dataset.pfadd })));
   document.querySelectorAll("[data-pfedit]").forEach((b) => (b.onclick = (e) => {
@@ -783,7 +813,7 @@ function pfCharts() {
   if (K.length) {
     const mx = Math.max(...K.map((x) => x.shu_oy));
     h += `<h2>🧺 Bu oy xarajatlar</h2><div class="box" style="padding:6px 12px">` + K.map((x) =>
-      `<div class="cat"><span>${esc(x.kategoriya)}</span><span class="tr"><i style="width:${Math.max(2, x.shu_oy / mx * 100)}%"></i></span><b>${mln(x.shu_oy)}</b></div>`).join("") + `</div>`;
+      `<div class="cat drl" data-drill="kat" data-k="${esc(x.kategoriya)}" data-tur="chiqim"><span>${esc(x.kategoriya)} ›</span><span class="tr"><i style="width:${Math.max(2, x.shu_oy / mx * 100)}%"></i></span><b>${mln(x.shu_oy)}</b></div>`).join("") + `</div>`;
   }
   return h;
 }
