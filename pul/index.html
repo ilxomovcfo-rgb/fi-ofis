@@ -59,7 +59,7 @@ textarea{min-height:96px;resize:vertical}
 #side em{margin-left:auto;font-style:normal;font-size:9.5px;color:var(--steel);border:.5px solid var(--steel);border-radius:6px;padding:0 4px}
 .empty{padding:18px 12px;text-align:center;color:var(--hint);font-size:14px}
 .more{display:block;width:100%;background:transparent;border:0;color:var(--gold);padding:10px;font-size:14px}
-nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);background:#0E1320;border-top:.5px solid var(--sep);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(6,1fr);background:#0E1320;border-top:.5px solid var(--sep);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
 nav button{background:transparent;border:0;color:var(--hint);font-size:11.5px;padding:4px 0;position:relative}
 nav button i{display:block;font-style:normal;font-size:21px;line-height:1.2;filter:grayscale(1);opacity:.7}
 nav button.on{color:var(--gold)}nav button.on i{filter:none;opacity:1}
@@ -106,6 +106,25 @@ nav .bd{position:absolute;top:0;left:calc(50% + 6px);background:var(--gold);colo
 .cat b{font-weight:600;font-variant-numeric:tabular-nums}
 #tip{position:fixed;z-index:12;pointer-events:none;background:var(--card2);border:.5px solid var(--gl);border-radius:10px;padding:8px 10px;font-size:12.5px;line-height:1.5;box-shadow:0 8px 24px rgba(0,0,0,.4)}
 #tip i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
+/* Dashboard 2 (sql/058): KPI, kunlik limit, hamyonlar */
+.hero{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(min-width:760px){.hero{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.hero .tile b{font-size:22px}
+.dl{font-size:11.5px;font-weight:600;margin-top:2px}.dl.up{color:var(--g-tx)}.dl.dn{color:var(--r-tx)}.dl.eq{color:var(--hint)}
+.kgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(min-width:760px){.kgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.kc{background:var(--card);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:1px;border-left:3px solid var(--steel)}
+.kc.g{border-left-color:#34C77B}.kc.a{border-left-color:#F0B54A}.kc.r{border-left-color:#EF5B5B}
+.kc span{font-size:11.5px;color:var(--hint)}.kc b{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}.kc em{font-style:normal;font-size:11px;color:var(--hint)}
+.lim{background:linear-gradient(160deg,var(--card2),var(--card));border:.5px solid var(--gl);border-radius:16px;padding:14px}
+.lim .big{font-size:30px;font-weight:700;color:var(--gold);line-height:1.1;font-variant-numeric:tabular-nums}
+.lim .pfb{height:8px;margin:10px 0 6px}
+.qa{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:13.5px;padding:12px}
+.qa b{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.qa span{color:var(--hint)}
+.spark{display:block;width:100%;height:46px;margin-top:6px}
+.acc{display:flex;align-items:center;gap:10px}.acc i{font-style:normal;font-size:22px}
+.tr2{color:var(--b-tx);font-weight:600}
+.chk2{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px}.chk2 input{width:auto}
 @media(min-width:760px){body{max-width:760px;margin:0 auto}nav{max-width:760px;margin:0 auto;border-radius:16px 16px 0 0}
   .sheet{align-items:center;justify-content:center;padding:24px}.sheet>div{max-width:620px;border-radius:18px;border:.5px solid var(--gl)}}
 
@@ -115,6 +134,7 @@ nav .bd{position:absolute;top:0;left:calc(50% + 6px);background:var(--gold);colo
 <div id="app"></div>
 <nav id="nav" hidden>
   <button data-t="umumiy"><i>📊</i>Dashboard</button>
+  <button data-t="kassa"><i>👛</i>Kassa</button>
   <button data-t="amal"><i>🧾</i>Amallar</button>
   <button data-t="reja"><i>🗓</i>Reja</button>
   <button data-t="maqsad"><i>🎯</i>Maqsadlar</button>
@@ -179,28 +199,174 @@ function viewPf() {
   const tabs = "";   // bo'limlar pastki menyuda
   if (!PF) return tabs + `<div class="box"><div class="empty"><span class="spin"></span> Yuklanmoqda…</div></div>`;
   const warn = PF.ogohlantirish ? `<div class="att a" style="border-radius:12px;margin-bottom:10px;background:var(--card)">${esc(PF.ogohlantirish)}</div>` : "";
-  const V = { umumiy: pfUmumiy, amal: pfAmallar, reja: pfReja, maqsad: pfMaqsad, tahlil: pfTahlil };
+  const V = { umumiy: pfUmumiy, kassa: pfKassa, amal: pfAmallar, reja: pfReja, maqsad: pfMaqsad, tahlil: pfTahlil };
   return tabs + warn + (V[PF_SUB] || pfUmumiy)() +
     `<div class="act" style="margin:14px 0 4px"><button class="sec" data-pfx="xls">📥 Excel'ga yuklab olish</button><button class="sec" data-pfx="soz">⚙️ Sozlama</button></div>
      <p class="sm" style="margin:6px 4px">🔒 Shaxsiy ma'lumot faqat sizning bazangizda. Agentlar va AI uni ko'rmaydi.</p>`;
 }
 
+// Dashboard: hamma raqamni baza hisoblaydi (shaxsiy.dashboard, sql/058). Ilova faqat ko'rsatadi; ma'lumot yetmasa «—» va sababi.
+const delta = (v, o, better = 1) => {
+  if (v == null || o == null) return "";
+  const d = v - o; if (Math.abs(d) < 1) return `<span class="dl eq">o'tgan oy bilan teng</span>`;
+  const good = d * better > 0, pct = o ? ` (${d > 0 ? "+" : "−"}${Math.abs(Math.round(d / Math.abs(o) * 100))}%)` : "";
+  return `<span class="dl ${good ? "up" : "dn"}">${d > 0 ? "▲ +" : "▼ −"}${mln(Math.abs(d))}${pct} o'tgan oyga</span>`;
+};
+const sana = (d) => { const t = new Date(d); return isNaN(t) ? "—" : t.getUTCDate() + "-" + OY[t.getUTCMonth()]; };
+function spark(T) {
+  if (!T || T.length < 2) return "";
+  const v = T.map((x) => x.jami), mn = Math.min(...v), mx = Math.max(...v), W = 300, H = 46, r = mx - mn || 1;
+  const pts = v.map((x, i) => `${(i / (v.length - 1) * W).toFixed(1)},${(H - 4 - (x - mn) / r * (H - 8)).toFixed(1)}`).join(" ");
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="30 kunlik jami pul"><polyline fill="none" stroke="${C_IN}" stroke-width="2" vector-effect="non-scaling-stroke" points="${pts}"/></svg>`;
+}
+function birYil(d) {
+  // ~1 yildan keyin kapital: oy oxiri prognozi + himoyalangan + keyingi 11 oy reja bo'yicha (kirim − chiqim). Reja yo'q — hisoblanmaydi.
+  const p = PF.prognoz || [];
+  if (d.oy_oxiri == null || !(PF.reja || []).length || p.length < 12) return null;
+  return d.oy_oxiri + d.pul.himoyalangan + p.slice(1, 12).reduce((a, x) => a + x.kirim - x.chiqim, 0);
+}
 function pfUmumiy() {
-  const s = PF.sozlama || {}, p = PF.prognoz || [], t = PF.tahlil || {};
-  const shu = (t.oylar || []).find((o) => o.oy === PF.oy) || { kirim: 0, chiqim: 0, saldo: 0 };
-  const tile = (v, l, sb, c = "") => `<div class="tile ${c}"><b>${v}</b><span class="lb">${l}</span><span class="sb">${sb}</span></div>`;
-  let h = `<div class="tiles">
-    ${tile(mln(shu.kirim), "Bu oy kirim", "haqiqiy, so'm")}
-    ${tile(mln(shu.chiqim), "Bu oy chiqim", p[0] ? "reja: " + mln(p[0].chiqim) : "", p[0] && shu.chiqim > p[0].chiqim ? "bad" : "")}
-    ${tile(mln(s.zaxira_qoldiq), "Zaxira", `har oy +${mln(s.zaxira_oylik)}`)}
-    ${tile(mln(s.jamgarma_qoldiq), "Jamg'arma", "maqsadlar uchun")}</div>
-    <div class="act"><button data-pfadd="chiqim">➖ Xarajat</button><button data-pfadd="kirim">➕ Daromad</button></div>` + pfCharts();
+  const d = PF.dash;
+  if (!d) return `<div class="box"><div class="empty">Dashboard ma'lumoti yo'q.</div></div>`;
+  const L = d.limit, P = d.pul, O = d.oy, kd = d.keyingi_daromad || {};
+  let h = "";
+  if (!d.hisob_soni) h += `<div class="box" style="margin-bottom:10px"><div class="empty">👛 Avval kassangizni kiriting: naqd dollar, UZS karta va boshqalar, hozirgi qoldig'i bilan. Shundan keyin erkin pul, kunlik limit va prognoz hisoblanadi.
+      <div class="act" style="justify-content:center"><button data-pfedit="hisob:0">➕ Hamyon qo'shish</button></div></div></div>`;
+  const yil = birYil(d);
+  const tile = (v, l, sb, c = "") => `<div class="tile ${c}"><b>${v}</b><span class="lb">${l}</span>${sb}</div>`;
+  h += `<div class="hero">
+    ${tile(mln(L.erkin), "Erkin pul", `<span class="sb">majburiy to'lov va ${mln(d.min_zaxira)} zaxiradan keyin</span>`, L.erkin < 0 ? "bad" : "")}
+    ${tile(mln(L.bugun_limit), "Bugungi limit", `<span class="sb">qoldi ${mln(L.bugun_qolgan)} · ${d.kunlar} kun</span>`, L.oshdi > 0 ? "bad" : L.bugun_qolgan < L.bugun_limit * 0.2 ? "warn" : "")}
+    ${tile(mln(d.kapital.sof), "Sof kapital", delta(d.kapital.sof, P.jami_otgan_oy))}
+    ${tile(mln(d.oy_oxiri), "Oy oxiri prognoz", `<span class="sb">${d.oy_oxiri == null ? "hamyon kiritilmagan" : "reja bo'yicha, erkin pul"}</span>`, d.oy_oxiri != null && d.oy_oxiri < 0 ? "bad" : "")}</div>
+    <div class="act"><button data-pfadd="chiqim">➖ Xarajat</button><button data-pfadd="kirim">➕ Daromad</button><button class="sec" data-pfadd="otkazma">🔁 O'tkazma</button></div>`;
+
+  // kunlik limit kartasi
+  const used = L.bugun_limit > 0 ? Math.min(100, L.bugun_sarf / L.bugun_limit * 100) : (L.bugun_sarf > 0 ? 100 : 0);
+  h += `<h2>🎯 Bugun qancha sarflash mumkin</h2><div class="lim">
+    <div class="row"><div class="mid"><div class="big">${money(L.bugun_limit)}</div><div class="sm">so'm · ${kd.taxmin ? "keyingi daromad sanasi rejada yo'q, oy oxirigacha" : `${esc(kd.nom || "daromad")} ${sana(kd.sana)}${kd.kechikdi ? " (kechikmoqda)" : ""} gacha`} ${d.kunlar} kun</div></div>
+      <span class="pl ${L.oshdi > 0 ? "r" : used >= 80 ? "a" : "g"}">${L.oshdi > 0 ? "oshdi " + mln(L.oshdi) : "qoldi " + mln(L.bugun_qolgan)}</span></div>
+    <div class="pfb"><i class="in" style="width:${used}%;${L.oshdi > 0 ? "background:#EF5B5B" : ""}"></i></div>
+    <div class="sm">Bugun sarflandi ${money(L.bugun_sarf)} · o'rtacha kunlik ${L.ortacha_kunlik == null ? "— (amal yo'q)" : money(L.ortacha_kunlik)}</div>
+    ${L.defitsit ? `<div class="att r" style="margin-top:8px;border-radius:10px;background:var(--card)">⚠️ Majburiy to'lovlar va minimal zaxiraga ${mln(L.defitsit)} so'm yetmayapti.</div>` : ""}
+    ${L.ortacha_kunlik != null && L.ortacha_kunlik > L.bugun_limit && !L.defitsit ? `<div class="att a" style="margin-top:8px;border-radius:10px;background:var(--card)">O'rtacha kunlik sarf limitdan ${mln(L.ortacha_kunlik - L.bugun_limit)} ko'p — shu sur'atda pul daromadgacha yetmaydi.</div>` : ""}
+  </div>`;
+
+  // 5 kundalik savol
+  const yetadi = L.yetadi_kun == null ? "— (o'rtacha sarf yo'q)" : L.yetadi_kun >= 365 ? "1 yildan ortiq" : `${L.yetadi_kun} kun (${sana(new Date(Date.parse(d.bugun) + L.yetadi_kun * 864e5).toISOString())})`;
+  h += `<h2>❓ Har kungi 5 savol</h2><div class="box qa">
+    <span>Hozir qancha pulim bor?</span><b>${money(P.jami)}</b>
+    <span>Bugun qancha sarflasam bo'ladi?</span><b>${money(L.bugun_limit)}</b>
+    <span>Qarzlar yopilsa nima qoladi?</span><b>${money(d.kapital.sof)}</b>
+    <span>Qachon pul yetmay qolishi mumkin?</span><b>${L.defitsit ? "hozir ham yetmayapti" : yetadi}</b>
+    <span>1 yildan keyin kapital (reja bo'yicha)?</span><b>${yil == null ? "— reja kiriting" : money(yil)}</b></div>
+    <p class="sm" style="margin:6px 4px">${esc(d.kapital.izoh)}</p>`;
+
+  // KPI to'ri
+  const kc = (l, v, sub = "", c = "") => `<div class="kc ${c}"><span>${l}</span><b>${v}</b>${sub}</div>`;
+  const sav = O.jamgarish_foiz;
+  h += `<h2>📌 Ko'rsatkichlar</h2><div class="kgrid">
+    ${kc("Jami pul", mln(P.jami), delta(P.jami, P.jami_otgan_oy) + spark(d.trend))}
+    ${kc("Likvid (erkin hamyonlar)", mln(P.likvid), delta(P.likvid, P.likvid_otgan_oy))}
+    ${kc("Naqd", mln(P.naqd), `<em>shundan dollar: $${money(P.usd)}</em>`)}
+    ${kc("Karta va bank", mln(P.karta))}
+    ${kc("Zaxira va jamg'arma", mln(P.himoyalangan), `<em>erkin pulga kirmaydi</em>`)}
+    ${kc("Bu oy daromad", mln(O.kirim), delta(O.kirim, O.kirim_otgan))}
+    ${kc("Bu oy xarajat", mln(O.chiqim), delta(O.chiqim, O.chiqim_otgan, -1), O.byudjet && O.chiqim > O.byudjet ? "r" : O.byudjet && O.chiqim > O.byudjet * 0.8 ? "a" : "")}
+    ${kc("Sof pul oqimi (oy)", mln(O.sof), delta(O.sof, O.sof_otgan), O.sof < 0 ? "r" : "")}
+    ${kc("Jamg'arish darajasi", sav == null ? "—" : sav + "%", `<em>${sav == null ? "bu oy daromad yo'q" : "daromaddan qolgan ulush"}</em>`, sav == null ? "" : sav >= 20 ? "g" : sav >= 10 ? "a" : "r")}
+    ${kc("Byudjet qoldig'i", O.byudjet == null ? "—" : mln(O.byudjet_qoldiq), `<em>${O.byudjet == null ? "xarajat rejasi yo'q" : "reja " + mln(O.byudjet)}</em>`, O.byudjet == null ? "" : O.byudjet_qoldiq < 0 ? "r" : O.byudjet_qoldiq < O.byudjet * 0.2 ? "a" : "g")}
+    ${kc("Majburiy to'lovlar", mln(d.majburiy_jami), `<em>daromadgacha, ${(d.majburiy || []).length} ta</em>`)}
+    ${kc("Financial runway", d.runway.oy == null ? "—" : d.runway.oy + " oy", `<em>${d.runway.oy == null ? "xarajat ma'lumoti yo'q" : "oyiga " + mln(d.runway.zarur_oylik) + (d.runway.manba === "reja" ? " (reja)" : " (fakt)")}</em>`, d.runway.oy == null ? "" : d.runway.oy >= 6 ? "g" : d.runway.oy >= 3 ? "a" : "r")}
+    ${kc("Dollar kursi", d.kurs ? money(d.kurs) : "—", `<em>${d.kurs ? "USD hamyonlar shu kursda" : "⚙️ Sozlamada kiriting"}</em>`)}
+    ${kc("Keyingi daromad", kd.taxmin ? "—" : sana(kd.sana), `<em>${kd.taxmin ? "rejada kun ko'rsatilmagan" : esc(kd.nom || "") + (kd.summa_uzs ? " · " + mln(kd.summa_uzs) : "")}</em>`)}</div>`;
+
+  const M = d.majburiy || [];
+  if (M.length) h += `<h2>📅 Daromadgacha majburiy to'lovlar</h2><div class="box">` + M.map((m) => `<div class="it row"><div class="mid"><div>${esc(m.nom)}</div>
+      <div class="sm">${sana(m.sana)}${m.kechikkan ? " · <span style='color:var(--r-tx)'>muddati o'tgan</span>" : ""}</div></div><b>${cur(m.summa, m.valyuta)}</b></div>`).join("") + `</div>`;
+
+  h += pfCharts();
   const G = (PF.maqsadlar || []);
   if (G.length) h += `<h2>🎯 Maqsadlar</h2><div class="box">` + G.map((g) => `<div class="it row" data-pfsub="maqsad"><div class="mid"><div class="nm">${esc(g.nom)} · ${cur(g.summa, g.valyuta)}</div>
       <div class="sm">${g.naqd_oy ? `Naqd olish: <b style="color:var(--gold)">${mon(g.naqd_oy)}</b>` : "12+ oyda yig'ilmaydi — rejani ko'ring"}${g.nasiya.length ? ` · ${g.nasiya.length} ta nasiya varianti` : ""}</div></div>
       ${g.muddatga_ulguradi == null ? "" : `<span class="pl ${g.muddatga_ulguradi ? "g" : "r"}">${g.muddatga_ulguradi ? "muddatga ulguradi" : "muddatdan kech"}</span>`}</div>`).join("") + `</div>`;
-  if (!(PF.reja || []).length) return h + `<h2>🗓 Prognoz</h2><div class="box"><div class="empty">Prognoz uchun oylik reja kiriting: daromad (maosh) va doimiy xarajatlar (ijara, oziq-ovqat, kommunal).<div class="act" style="justify-content:center"><button data-pfedit="reja:0">➕ Reja qo'shish</button></div></div></div>`;
-  return h + `<h2>🗓 Prognoz · ${p.length} oy</h2>${pfPrognozTable(p)}<p class="sm" style="margin:6px 4px">Erkin = reja kirimi − reja chiqimi − zaxira. Jamg'arma — maqsadlar uchun yig'iladigan pul (yig'indi).</p>`;
+  const p = PF.prognoz || [];
+  if (!(PF.reja || []).length) return h + `<h2>🗓 Prognoz</h2><div class="box"><div class="empty">Prognoz uchun oylik reja kiriting: daromad (maosh, kuni bilan) va doimiy xarajatlar (ijara, kommunal — «majburiy»).<div class="act" style="justify-content:center"><button data-pfedit="reja:0">➕ Reja qo'shish</button></div></div></div>`;
+  return h + `<h2>🗓 Prognoz · ${p.length} oy (reja)</h2>${pfPrognozTable(p)}<p class="sm" style="margin:6px 4px">Prognoz — reja, haqiqiy amallar emas. Erkin = reja kirimi − reja chiqimi − zaxira.</p>`;
+}
+
+// ---------- 👛 Kassa: hamyonlar ----------
+const H_TUR = { naqd: ["💵", "Naqd"], karta: ["💳", "Karta"], bank: ["🏦", "Bank hisobi"], jamgarma: ["🐖", "Jamg'arma"], zaxira: ["🛟", "Zaxira"], boshqa: ["👛", "Boshqa"] };
+const hNom = (id) => (PF.hisoblar || []).find((h) => h.id === id)?.nom || "—";
+function pfKassa() {
+  const Hs = PF.hisoblar || [], d = PF.dash || { pul: {} }, faol = Hs.filter((h) => h.faol), yopiq = Hs.filter((h) => !h.faol);
+  let h = `<div class="tiles"><div class="tile"><b>${mln(d.pul.jami)}</b><span class="lb">Jami</span><span class="sb">joriy kurs ${d.kurs ? money(d.kurs) : "—"}</span></div>
+    <div class="tile"><b>${mln(d.pul.likvid)}</b><span class="lb">Erkin hamyonlar</span><span class="sb">zaxira va jamg'armasiz</span></div></div>
+    <div class="act"><button data-pfedit="hisob:0">➕ Hamyon</button><button class="sec" data-pfadd="otkazma">🔁 O'tkazma</button><button class="sec" data-pfadd="ayir">💱 Valyuta ayirboshlash</button></div>`;
+  if (!faol.length) return h + `<div class="box" style="margin-top:10px"><div class="empty">Hamyon yo'q. Masalan: «Naqd dollar» (USD, naqd), «Uzcard» (UZS, karta). Boshlang'ich qoldiq — bugun qo'lingizda qancha bor.</div></div>`;
+  h += `<h2>Hamyonlar</h2><div class="box">` + faol.map((x) => `<div class="it acc" data-pfedit="hisob:${x.id}"><i>${H_TUR[x.tur]?.[0] || "👛"}</i>
+      <div class="mid"><div class="nm">${esc(x.nom)}</div><div class="sm">${H_TUR[x.tur]?.[1] || ""} · ${x.valyuta}${x.himoyalangan ? " · 🔒 himoyalangan" : ""}</div></div>
+      <div style="text-align:right"><b class="${x.qoldiq < 0 ? "neg" : ""}">${cur(x.qoldiq, x.valyuta)}</b>${x.valyuta === "USD" ? `<div class="sm">≈ ${money(x.qoldiq_uzs)} so'm</div>` : ""}</div></div>`).join("") + `</div>
+    <p class="sm" style="margin:6px 4px">Qoldiq = boshlang'ich + daromad − xarajat ± o'tkazmalar. Dollar hamyon so'mga joriy kurs bilan chaqiriladi; amallar o'z kunidagi kursda qoladi. 🔒 himoyalangan hamyon erkin pulga va kunlik limitga kirmaydi.</p>`;
+  if (yopiq.length) h += `<h2>Yopilgan</h2><div class="box">` + yopiq.map((x) => `<div class="it acc" data-pfedit="hisob:${x.id}"><i>${H_TUR[x.tur]?.[0] || "👛"}</i><div class="mid sm">${esc(x.nom)}</div><b>${cur(x.qoldiq, x.valyuta)}</b></div>`).join("") + `</div>`;
+  return h;
+}
+function pfHisobSheet(x) {
+  const tur = x.tur || "karta";
+  sheet(`<h3>👛 ${x.id ? "Hamyonni tuzatish" : "Yangi hamyon"}</h3><p>Hozirgi qoldiq kiritiladi. Keyingi har amal shu hamyondan qo'shiladi yoki ayiriladi.</p>
+    ${fld("Nomi", `<input id="hN" value="${esc(x.nom || "")}" placeholder="Naqd dollar / Uzcard / Humo">`)}
+    <div class="pfg">${fld("Turi", `<select id="hT">${Object.entries(H_TUR).map(([k, v]) => `<option value="${k}"${k === tur ? " selected" : ""}>${v[0]} ${v[1]}</option>`).join("")}</select>`)}
+      ${fld("Valyuta", `<select id="hV"><option value="UZS">so'm</option><option value="USD"${x.valyuta === "USD" ? " selected" : ""}>$ dollar</option></select>`)}</div>
+    <div class="pfg">${fld("Boshlang'ich qoldiq", `<input id="hB" inputmode="decimal" value="${x.boshlangich ?? ""}" placeholder="0">`)}${fld("Qaysi kundagi", `<input id="hD" type="date" value="${x.boshlangich_sana || today()}">`)}</div>
+    <label class="chk2"><input type="checkbox" id="hH"${x.himoyalangan || (!x.id && false) ? " checked" : ""}> 🔒 Himoyalangan (zaxira/jamg'arma — erkin pulga kirmaydi)</label>
+    ${fld("Izoh", `<input id="hI" value="${esc(x.izoh || "")}" placeholder="ixtiyoriy">`)}
+    ${x.id ? `<p class="sm">Hozirgi qoldiq: <b>${cur(x.qoldiq, x.valyuta)}</b>. Amali bor hamyon o'chirilmaydi — yopiladi, tarix saqlanadi.</p>` : ""}
+    <div class="act">${x.id && !x.faol ? `<button class="sec" id="hOpen">↩️ Qayta ochish</button>` : ""}${x.id && x.faol ? `<button class="red" id="pfDel" data-t="hisob" data-i="${x.id}">🗄 Yopish / o'chirish</button>` : ""}</div>`, async () => {
+    const nom = $("#hN").value.trim(), b = $("#hB").value.trim() === "" ? 0 : num($("#hB").value);
+    if (!nom) return toast("Nomini yozing", true);
+    if (!isFinite(b)) return toast("Qoldiq noto'g'ri", true);
+    await pfDo("pf_save", { tur: "hisob", data: { id: x.id || null, nom, tur: $("#hT").value, valyuta: $("#hV").value, boshlangich: b,
+      boshlangich_sana: $("#hD").value, himoyalangan: $("#hH").checked, izoh: $("#hI").value.trim() } });
+  });
+  const t = $("#hT"); t.onchange = () => { if (!x.id) $("#hH").checked = ["jamgarma", "zaxira"].includes(t.value); };
+  const o = $("#hOpen"); if (o) o.onclick = () => pfDo("pf_save", { tur: "hisob", data: { id: x.id, faol: true } }, "↩️ Hamyon ochildi");
+  pfBindDel();
+}
+function hisobSel(id, sel, faqat) {
+  const L = (PF.hisoblar || []).filter((h) => h.faol || h.id === sel);
+  return `<select id="${id}">${faqat ? "" : `<option value="">${L.length ? "avtomatik (asosiy hamyon)" : "hamyonsiz"}</option>`}` +
+    L.map((h) => `<option value="${h.id}" data-v="${h.valyuta}"${h.id === sel ? " selected" : ""}>${H_TUR[h.tur]?.[0] || ""} ${esc(h.nom)} · ${h.valyuta}</option>`).join("") + `</select>`;
+}
+function pfOtkazmaSheet(a, ayir) {
+  const L = (PF.hisoblar || []).filter((h) => h.faol);
+  if (L.length < 2) { toast("Avval kamida 2 ta hamyon qo'shing (👛 Kassa)", true); return; }
+  let h1 = a.hisob_id, h2 = a.hisob2_id;
+  if (!a.id && ayir) { h1 = L.find((h) => h.valyuta === "USD")?.id; h2 = L.find((h) => h.valyuta === "UZS")?.id; }
+  sheet(`<h3>${ayir || (a.id && a.kategoriya === "Valyuta ayirboshlash") ? "💱 Valyuta ayirboshlash" : "🔁 Hamyonlar orasida o'tkazma"}</h3><p>Daromad ham, xarajat ham emas — faqat pul joyi o'zgaradi.</p>
+    <div class="pfg">${fld("Qayerdan", hisobSel("oA", h1, true))}${fld("Qayerga", hisobSel("oB", h2, true))}</div>
+    <div class="pfg">${fld(`Berildi <span id="oVA"></span>`, `<input id="oS" inputmode="decimal" value="${a.summa ?? ""}" placeholder="0">`)}
+      <span id="oW2">${fld(`Olindi <span id="oVB"></span>`, `<input id="oS2" inputmode="decimal" value="${a.summa2 ?? ""}" placeholder="0">`)}</span></div>
+    <p class="sm" id="oK"></p>
+    <div class="pfg">${fld("Sana", `<input id="oD" type="date" value="${a.sana || today()}">`)}${fld("Izoh", `<input id="oI" value="${esc(a.izoh || "")}" placeholder="ixtiyoriy">`)}</div>
+    <div class="act">${delBtn("amal", a.id)}</div>`, async () => {
+    const A = +$("#oA").value, B = +$("#oB").value, s1 = num($("#oS").value), s2 = num($("#oS2").value);
+    if (A === B) return toast("Ikki xil hamyonni tanlang", true);
+    if (!(s1 > 0)) return toast("Summani yozing", true);
+    const diff = vA() !== vB();
+    if (diff && !(s2 > 0)) return toast("Qancha olinganini yozing", true);
+    await pfDo("pf_save", { tur: "amal", data: { id: a.id || null, tur: "otkazma", hisob_id: A, hisob2_id: B, summa: s1, summa2: diff ? s2 : s1,
+      kategoriya: a.id ? a.kategoriya : "", sana: $("#oD").value, izoh: $("#oI").value.trim() } });
+  });
+  const vOf = (sel) => sel.selectedOptions[0]?.dataset.v || "UZS", vA = () => vOf($("#oA")), vB = () => vOf($("#oB"));
+  const upd = () => {
+    const diff = vA() !== vB();
+    $("#oVA").textContent = "(" + (vA() === "USD" ? "$" : "so'm") + ")"; $("#oVB").textContent = "(" + (vB() === "USD" ? "$" : "so'm") + ")";
+    $("#oW2").hidden = !diff;
+    const s1 = num($("#oS").value), s2 = num($("#oS2").value);
+    $("#oK").textContent = diff && s1 > 0 && s2 > 0 ? `Kurs: 1 $ = ${money(vA() === "USD" ? s2 / s1 : s1 / s2)} so'm` + (PF.dash?.kurs ? ` (sozlamadagi ${money(PF.dash.kurs)})` : "") : "";
+  };
+  ["#oA", "#oB"].forEach((k) => ($(k).onchange = upd)); ["#oS", "#oS2"].forEach((k) => ($(k).oninput = upd));
+  upd(); pfBindDel();
 }
 function pfPrognozTable(p) {
   const mx = Math.max(1, ...p.map((r) => Math.abs(r.erkin)));
@@ -211,12 +377,15 @@ function pfPrognozTable(p) {
 
 function pfAmallar() {
   const A = PF.amallar || [];
-  let h = `<div class="act" style="margin:0 0 10px"><button data-pfadd="chiqim">➖ Xarajat</button><button data-pfadd="kirim">➕ Daromad</button></div>`;
+  let h = `<div class="act" style="margin:0 0 10px"><button data-pfadd="chiqim">➖ Xarajat</button><button data-pfadd="kirim">➕ Daromad</button><button class="sec" data-pfadd="otkazma">🔁 O'tkazma</button></div>`;
   if (!A.length) return h + `<div class="box"><div class="empty">Hali amal yo'q. Har kuni xarajat va daromadni shu yerga yozing — tahlil va Excel shundan quriladi.</div></div>`;
   let last = "";
   return h + `<div class="box">` + A.map((a) => {
     const d = a.sana !== last ? `<div class="pfd">${when(a.sana + "T07:00:00Z").replace(/ \d\d:\d\d$/, "")}</div>` : ""; last = a.sana;
-    return d + `<div class="it row" data-pfedit="amal:${a.id}"><div class="mid"><div>${esc(a.kategoriya)}</div>${a.izoh ? `<div class="sm">${esc(a.izoh)}</div>` : ""}</div>
+    if (a.tur === "otkazma") return d + `<div class="it row" data-pfedit="amal:${a.id}"><div class="mid"><div>${a.kategoriya === "Valyuta ayirboshlash" ? "💱" : "🔁"} ${esc(hNom(a.hisob_id))} → ${esc(hNom(a.hisob2_id))}</div>
+      <div class="sm">${esc(a.kategoriya)}${a.izoh ? " · " + esc(a.izoh) : ""}</div></div>
+      <div style="text-align:right"><b class="tr2">${cur(a.summa, a.valyuta)}</b>${a.summa2 != null && Number(a.summa2) !== Number(a.summa) ? `<div class="sm">→ ${cur(a.summa2, (PF.hisoblar || []).find((h) => h.id === a.hisob2_id)?.valyuta)}</div>` : ""}</div></div>`;
+    return d + `<div class="it row" data-pfedit="amal:${a.id}"><div class="mid"><div>${esc(a.kategoriya)}</div><div class="sm">${a.hisob_id ? esc(hNom(a.hisob_id)) : "hamyonsiz"}${a.izoh ? " · " + esc(a.izoh) : ""}</div></div>
       <b class="${a.tur === "kirim" ? "pin" : "pout"}">${a.tur === "kirim" ? "+" : "−"}${cur(a.summa, a.valyuta)}</b></div>`;
   }).join("") + `</div>` + (A.length >= 150 ? `<p class="sm" style="margin:6px 4px">Oxirgi 150 ta ko'rsatildi. Hammasi — Excel faylida.</p>` : "");
 }
@@ -226,7 +395,7 @@ function pfReja() {
   const grp = (tur, t) => {
     const L = R.filter((r) => r.tur === tur);
     return `<h2>${t}</h2><div class="box">` + (L.length ? L.map((r) => `<div class="it row" data-pfedit="reja:${r.id}"><div class="mid"><div>${esc(r.nom)} <span class="sm">· ${esc(r.kategoriya)}</span></div>
-      <div class="sm">${mon(r.dan)} dan${r.gacha ? " " + mon(r.gacha) + " gacha" : " · muddatsiz"}${r.valyuta === "USD" ? " · " + sm(r.summa_uzs) + " so'm" : ""}</div></div><b>${cur(r.summa, r.valyuta)}</b></div>`).join("")
+      <div class="sm">${r.majburiy ? "🔒 majburiy · " : ""}${r.kun ? "har oy " + r.kun + "-kuni · " : ""}${mon(r.dan)} dan${r.gacha ? " " + mon(r.gacha) + " gacha" : " · muddatsiz"}${r.valyuta === "USD" ? " · " + sm(r.summa_uzs) + " so'm" : ""}</div></div><b>${cur(r.summa, r.valyuta)}</b></div>`).join("")
       : `<div class="empty">Yo'q</div>`) + `</div>`;
   };
   return `<div class="act" style="margin:0 0 4px"><button data-pfedit="reja:0">➕ Reja qo'shish</button></div>
@@ -283,17 +452,22 @@ function pfBindDel() {
 }
 
 function pfAmalSheet(a) {
-  const tur = a.tur || "chiqim";
+  if (a.tur === "otkazma" || a.tur === "ayir") return pfOtkazmaSheet(a.tur === "ayir" ? {} : a, a.tur === "ayir");
+  const tur = a.tur || "chiqim", hs = (PF.hisoblar || []).some((h) => h.faol);
   sheet(`<h3>${tur === "kirim" ? "➕ Daromad" : "➖ Xarajat"}</h3>
-    <div class="pfg">${fld("Summa", `<input id="pfS" inputmode="decimal" value="${a.summa ?? ""}" placeholder="0">`)}${fld("Valyuta", valSel(a.valyuta))}</div>
+    ${hs ? fld("Hamyon", hisobSel("pfH", a.hisob_id)) : ""}
+    <div class="pfg">${fld("Summa", `<input id="pfS" inputmode="decimal" value="${a.summa ?? ""}" placeholder="0">`)}<span id="pfVw">${fld("Valyuta", valSel(a.valyuta))}</span></div>
     ${fld("Kategoriya", `<input id="pfK" list="pfk" value="${esc(a.kategoriya || "")}" placeholder="${tur === "kirim" ? "Ish haqi" : "Oziq-ovqat"}">`)}${katList(tur)}
     <div class="chips" style="margin:6px 0">${PF_KAT[tur].slice(0, 8).map((k) => `<button data-kat="${esc(k)}">${esc(k)}</button>`).join("")}</div>
     <div class="pfg">${fld("Sana", `<input id="pfD" type="date" value="${a.sana || today()}">`)}${fld("Izoh", `<input id="pfI" value="${esc(a.izoh || "")}" placeholder="ixtiyoriy">`)}</div>
     <div class="act">${delBtn("amal", a.id)}</div>`, async () => {
     const summa = num($("#pfS").value); if (!(summa > 0)) return toast("Summani yozing", true);
-    await pfDo("pf_save", { tur: "amal", data: { id: a.id || null, tur, summa, valyuta: $("#pfV").value, kategoriya: $("#pfK").value.trim() || "Boshqa", sana: $("#pfD").value, izoh: $("#pfI").value.trim() } });
+    const hid = $("#pfH")?.value ? +$("#pfH").value : null;
+    await pfDo("pf_save", { tur: "amal", data: { id: a.id || null, tur, summa, valyuta: $("#pfV").value, hisob_id: hid, kategoriya: $("#pfK").value.trim() || "Boshqa", sana: $("#pfD").value, izoh: $("#pfI").value.trim() } });
   });
   document.querySelectorAll("[data-kat]").forEach((b) => (b.onclick = () => ($("#pfK").value = b.dataset.kat)));
+  const hsel = $("#pfH");
+  if (hsel) { const f = () => { const o = hsel.selectedOptions[0]; $("#pfVw").hidden = !!o?.dataset.v; if (o?.dataset.v) $("#pfV").value = o.dataset.v; }; hsel.onchange = f; f(); }
   pfBindDel(); setTimeout(() => !a.id && $("#pfS")?.focus(), 50);
 }
 
@@ -304,12 +478,17 @@ function pfRejaSheet(r) {
     <div class="pfg">${fld("Oyiga summa", `<input id="pfS" inputmode="decimal" value="${r.summa ?? ""}">`)}${fld("Valyuta", valSel(r.valyuta))}</div>
     ${fld("Kategoriya", `<input id="pfK" list="pfk" value="${esc(r.kategoriya || "")}" placeholder="Uy-joy">`)}${katList(r.tur || "chiqim")}
     <div class="pfg">${fld("Qaysi oydan", `<input id="pfA" type="month" value="${String(r.dan || PF.oy).slice(0, 7)}">`)}${fld("Qaysi oygacha", `<input id="pfB" type="month" value="${r.gacha ? String(r.gacha).slice(0, 7) : ""}">`)}</div>
-    <p class="sm">«gacha» bo'sh — muddatsiz.</p><div class="act">${delBtn("reja", r.id)}</div>`, async () => {
+    <p class="sm">«gacha» bo'sh — muddatsiz.</p>
+    ${fld("Har oy nechanchi kuni (to'lov yoki tushum kuni)", `<input id="pfKun" inputmode="numeric" value="${r.kun ?? ""}" placeholder="masalan, 5">`)}
+    <label class="chk2"><input type="checkbox" id="pfMaj"${r.majburiy ? " checked" : ""}> Majburiy to'lov (ijara, kredit, kommunal) — kunlik limitdan oldin ayiriladi</label>
+    <p class="sm">Shu kategoriyada xarajat yozilsa, to'lov avtomatik «to'landi» bo'ladi. Daromad kuni kunlik limitni hisoblashda kerak.</p>
+    <div class="act">${delBtn("reja", r.id)}</div>`, async () => {
     const summa = num($("#pfS").value), nom = $("#pfN").value.trim();
     if (!nom || !(summa > 0)) return toast("Nomi va summasini yozing", true);
     const m = (v) => v ? v + "-01" : "";
     await pfDo("pf_save", { tur: "reja", data: { id: r.id || null, tur: $("#pfT").value, nom, summa, valyuta: $("#pfV").value,
-      kategoriya: $("#pfK").value.trim() || nom, dan: m($("#pfA").value), gacha: m($("#pfB").value) } });
+      kategoriya: $("#pfK").value.trim() || nom, dan: m($("#pfA").value), gacha: m($("#pfB").value),
+      kun: (() => { const k = parseInt($("#pfKun").value, 10); return k >= 1 && k <= 31 ? k : ""; })(), majburiy: $("#pfT").value === "chiqim" && $("#pfMaj").checked } });
   });
   pfBindDel();
 }
@@ -341,8 +520,11 @@ function pfSozSheet() {
     ${fld("Dollar kursi (1 $ = so'm)", `<input id="sK" inputmode="decimal" value="${s.kurs ?? ""}" placeholder="masalan, bugungi bank kursi">`)}
     ${fld("Har oy zaxiraga (so'm)", `<input id="sZ" inputmode="decimal" value="${s.zaxira_oylik ?? 0}">`)}
     <p class="sm">Kutilmagan xarajatlar uchun (oila, sog'liq). Prognozda erkin puldan oldin ajratiladi.</p>
-    <div class="pfg">${fld("Hozir zaxirada", `<input id="sQ" inputmode="decimal" value="${s.zaxira_qoldiq ?? 0}">`)}${fld("Hozir jamg'armada", `<input id="sJ" inputmode="decimal" value="${s.jamgarma_qoldiq ?? 0}">`)}</div>`, async () => {
-    const k = $("#sK").value.trim(), d = { kurs: k ? num(k) : "", zaxira_oylik: num($("#sZ").value) || 0, zaxira_qoldiq: num($("#sQ").value) || 0, jamgarma_qoldiq: num($("#sJ").value) || 0 };
+    ${fld("Minimal zaxira — doim qolishi kerak (so'm)", `<input id="sM" inputmode="decimal" value="${s.min_zaxira ?? 0}">`)}
+    <p class="sm">Erkin pul va kunlik limit shu summadan pastga tushirmaydi.</p>
+    <div class="pfg">${fld("Prognoz: hozir zaxirada", `<input id="sQ" inputmode="decimal" value="${s.zaxira_qoldiq ?? 0}">`)}${fld("Prognoz: hozir jamg'armada", `<input id="sJ" inputmode="decimal" value="${s.jamgarma_qoldiq ?? 0}">`)}</div>
+    <p class="sm">Haqiqiy zaxira va jamg'armani 👛 Kassa'da 🔒 himoyalangan hamyon qilib yuriting.</p>`, async () => {
+    const k = $("#sK").value.trim(), d = { min_zaxira: num($("#sM").value) || 0, kurs: k ? num(k) : "", zaxira_oylik: num($("#sZ").value) || 0, zaxira_qoldiq: num($("#sQ").value) || 0, jamgarma_qoldiq: num($("#sJ").value) || 0 };
     if (k && !(d.kurs > 0)) return toast("Kurs noto'g'ri", true);
     await pfDo("pf_save", { tur: "sozlama", data: d });
   });
@@ -357,6 +539,7 @@ function bindPf() {
     if (t === "amal") return pfAmalSheet((PF.amallar || []).find((x) => x.id === n) || {});
     if (t === "reja") return pfRejaSheet((PF.reja || []).find((x) => x.id === n) || {});
     if (t === "maqsad") return pfMaqsadSheet((PF.maqsadlar || []).find((x) => x.id === n) || {});
+    if (t === "hisob") return pfHisobSheet((PF.hisoblar || []).find((x) => x.id === n) || {});
   }));
   document.querySelectorAll("[data-pfx]").forEach((b) => (b.onclick = () => (b.dataset.pfx === "xls" ? pfExcel(b) : pfSozSheet())));
   if (!PF && !PF_BUSY) pfLoad();
@@ -464,11 +647,12 @@ function pfWorkbook(ex, pf) {
   const mKey = (d) => String(d).slice(0, 7) + "-01";
   const n = A.length + 1;                                     // oxirgi qator
   const rng = (c) => `Amallar!$${c}$2:$${c}$${Math.max(2, n)}`;
-  const am = [H(["Sana", "Tur", "Kategoriya", "Summa", "Valyuta", "Kurs", "Summa (so'm)", "Oy", "Izoh"])];
+  const am = [H(["Sana", "Tur", "Kategoriya", "Summa", "Valyuta", "Kurs", "Summa (so'm)", "Oy", "Izoh", "Hamyon", "Qayerga (o'tkazma)", "Olindi"])];
   A.forEach((a, i) => {
     const r = i + 2, uzs = Number(a.summa_uzs);
     am.push([{ v: XL.serial(a.sana), s: 2 }, a.tur, a.kategoriya, { v: Number(a.summa), s: 3 }, a.valyuta, { v: Number(a.kurs), s: 3 },
-      { v: uzs, f: `D${r}*F${r}`, s: 3 }, { v: XL.serial(mKey(a.sana)), f: `DATE(YEAR(A${r}),MONTH(A${r}),1)`, s: 5 }, a.izoh || ""]);
+      { v: uzs, f: `D${r}*F${r}`, s: 3 }, { v: XL.serial(mKey(a.sana)), f: `DATE(YEAR(A${r}),MONTH(A${r}),1)`, s: 5 }, a.izoh || "",
+      a.hisob || "", a.hisob2 || "", a.summa2 != null ? { v: Number(a.summa2), s: 3 } : ""]);
   });
   // oylar va kategoriyalar (keshlangan qiymatlar shu yerda hisoblanadi; Excel ochilganda formulalar qayta hisoblaydi)
   const months = [...new Set(A.map((a) => mKey(a.sana)))].sort();
@@ -517,8 +701,40 @@ function pfWorkbook(ex, pf) {
         v.boshlangich_oy ? { v: XL.serial(v.boshlangich_oy), s: 5 } : "—"]);
     });
   });
+  // «Shaxsiy moliya» — analitika varag'i: KPI (baza hisoblagan), hamyonlar (SUM), oylar (Oylik tahlil varag'idan formulalar)
+  const d = pf.dash || { pul: {}, limit: {}, oy: {}, kapital: {}, runway: {} }, HS = ex.hisoblar || [];
+  const sm2 = [H(["Ko'rsatkich", "Qiymat", "Izoh"])];
+  const kp = (l, v, iz = "", st = 3) => sm2.push([l, v == null ? "—" : { v: Number(v), s: st }, iz]);
+  kp("Sana", d.bugun ? XL.serial(d.bugun) : null, "Toshkent vaqti", 2);
+  kp("Jami pul (so'm)", d.pul.jami, "barcha hamyonlar, USD joriy kursda");
+  kp("Erkin hamyonlar (likvid)", d.pul.likvid, "zaxira va jamg'armasiz");
+  kp("Erkin pul", d.limit.erkin, "likvid − majburiy to'lovlar − minimal zaxira");
+  kp("Bugungi limit", d.limit.bugun_limit, `${d.kunlar ?? "—"} kun keyingi daromadgacha`);
+  kp("Sof kapital", d.kapital.sof, d.kapital.izoh || "");
+  kp("Oy oxiri prognoz", d.oy_oxiri, "reja bo'yicha");
+  kp("Bu oy daromad", d.oy.kirim, "o'tgan oy: " + money(d.oy.kirim_otgan));
+  kp("Bu oy xarajat", d.oy.chiqim, "o'tgan oy: " + money(d.oy.chiqim_otgan));
+  kp("Bu oy sof oqim", d.oy.sof, "daromad − xarajat (o'tkazmalarsiz)");
+  kp("Jamg'arish darajasi", d.oy.jamgarish_foiz == null ? null : d.oy.jamgarish_foiz / 100, "", 4);
+  kp("Majburiy to'lovlar (daromadgacha)", d.majburiy_jami, "");
+  kp("O'rtacha kunlik xarajat (30 kun)", d.limit.ortacha_kunlik, "majburiy to'lovlarsiz");
+  kp("Financial runway (oy)", d.runway.oy, d.runway.manba === "reja" ? "reja chiqimi bo'yicha" : "oxirgi 3 oy fakti bo'yicha");
+  kp("Dollar kursi", d.kurs, "sozlamadagi");
+  sm2.push([]);
+  const h0 = sm2.length + 1;
+  sm2.push(H(["Hamyon", "Turi", "Valyuta", "Qoldiq", "Qoldiq (so'm)", "Himoyalangan"]));
+  HS.forEach((x) => sm2.push([x.nom + (x.faol ? "" : " (yopilgan)"), x.tur, x.valyuta, { v: Number(x.qoldiq), s: 3 }, { v: Number(x.qoldiq_uzs), s: 3 }, x.himoyalangan ? "ha" : "yo'q"]));
+  if (HS.length) sm2.push([{ v: "Jami", s: 1 }, "", "", "", { v: HS.reduce((a, x) => a + Number(x.qoldiq_uzs), 0), f: `SUM(E${h0 + 1}:E${h0 + HS.length})`, s: 3 }, ""]);
+  sm2.push([]);
+  sm2.push(H(["Oy", "Kirim", "Chiqim", "Saldo", "Jamg'arish %"]));
+  months.forEach((m, i) => {
+    const r = i + 2, row = oy[i + 1];
+    sm2.push([{ v: XL.serial(m), s: 5, f: `'Oylik tahlil'!A${r}` }, ...["B", "C", "D"].map((c, j) => ({ v: row[j + 1].v, f: `'Oylik tahlil'!${c}${r}`, s: 3 })),
+      { v: row[4].v, f: `'Oylik tahlil'!E${r}`, s: 4 }]);
+  });
   return XL.book([
-    { name: "Amallar", rows: am, widths: [12, 9, 18, 14, 8, 10, 16, 11, 30], filter: true },
+    { name: "Shaxsiy moliya", rows: sm2, widths: [34, 16, 16, 16, 16, 13] },
+    { name: "Amallar", rows: am, widths: [12, 9, 18, 14, 8, 10, 16, 11, 30, 16, 18, 13], filter: true },
     { name: "Oylik tahlil", rows: oy, widths: [12, 16, 16, 16, 13] },
     { name: "Kategoriyalar", rows: kt, widths: [22, ...months.map(() => 13), 15, 9] },
     { name: "Reja", rows: rj, widths: [22, 9, 16, 14, 8, 11, 11, 24] },
@@ -637,7 +853,7 @@ async function login(code) {
   } catch (e) { showLogin(e.message); }
 }
 
-const TITLE = { umumiy: "Dashboard", amal: "Daromad va xarajatlar", reja: "Oylik reja", maqsad: "Maqsadlar va xaridlar", tahlil: "Tahlil" };
+const TITLE = { umumiy: "Dashboard", kassa: "Kassa va hamyonlar", amal: "Daromad va xarajatlar", reja: "Oylik reja", maqsad: "Maqsadlar va xaridlar", tahlil: "Tahlil" };
 function render() {
   if (!TOKEN) return;
   $("#nav").hidden = false; $("#tip").hidden = true;
