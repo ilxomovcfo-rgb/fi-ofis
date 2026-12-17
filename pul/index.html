@@ -325,11 +325,11 @@ function pfHisobSheet(x) {
     const nom = $("#hN").value.trim(), b = $("#hB").value.trim() === "" ? 0 : num($("#hB").value);
     if (!nom) return toast("Nomini yozing", true);
     if (!isFinite(b)) return toast("Qoldiq noto'g'ri", true);
-    await pfDo("pf_save", { tur: "hisob", data: { id: x.id || null, nom, tur: $("#hT").value, valyuta: $("#hV").value, boshlangich: b,
-      boshlangich_sana: $("#hD").value, himoyalangan: $("#hH").checked, izoh: $("#hI").value.trim() } });
+    await pfDo("pf_save", { tur: "sozlama", data: { hisob: { id: x.id || null, nom, tur: $("#hT").value, valyuta: $("#hV").value, boshlangich: b,
+      boshlangich_sana: $("#hD").value, himoyalangan: $("#hH").checked, izoh: $("#hI").value.trim() } } }, "✅ Hamyon saqlandi");
   });
   const t = $("#hT"); t.onchange = () => { if (!x.id) $("#hH").checked = ["jamgarma", "zaxira"].includes(t.value); };
-  const o = $("#hOpen"); if (o) o.onclick = () => pfDo("pf_save", { tur: "hisob", data: { id: x.id, faol: true } }, "↩️ Hamyon ochildi");
+  const o = $("#hOpen"); if (o) o.onclick = () => pfDo("pf_save", { tur: "sozlama", data: { hisob: { id: x.id, faol: true } } }, "↩️ Hamyon ochildi");
   pfBindDel();
 }
 function hisobSel(id, sel, faqat) {
@@ -452,7 +452,10 @@ function pfBindDel() {
   d.onclick = async () => {
     if (!d.dataset.ok) { d.dataset.ok = 1; d.textContent = "🗑 Ha, o'chirish"; d.style.cssText = "background:#EF5B5B;color:#fff;border-color:#EF5B5B"; return; }
     d.disabled = true;
-    try { await pfDo("pf_delete", { tur: d.dataset.t, id: +d.dataset.i }, d.dataset.t === "hisob" ? "🗄 Hamyon yopildi" : "🗑 O'chirildi"); }
+    try {
+      if (d.dataset.t === "hisob") await pfDo("pf_save", { tur: "sozlama", data: { hisob_yop: +d.dataset.i } }, "🗄 Hamyon yopildi");
+      else await pfDo("pf_delete", { tur: d.dataset.t, id: +d.dataset.i }, "🗑 O'chirildi");
+    }
     finally { d.disabled = false; }
   };
 }
