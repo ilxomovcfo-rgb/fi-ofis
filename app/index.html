@@ -233,21 +233,7 @@ input[type=range]{accent-color:var(--gold);width:120px;padding:0;border:0;backgr
 .vsl input{flex:1;width:auto}.vsl b{width:62px;text-align:right;color:var(--gold);font-weight:600;font-variant-numeric:tabular-nums}
 .vc textarea{min-height:54px}
 .vs-cmp{padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px}.vs-cmp .w2{grid-column:1/-1}
-.pft{display:flex;gap:6px;overflow-x:auto;margin:0 0 10px;scrollbar-width:none}.pft::-webkit-scrollbar{display:none}
-.pft button{flex-shrink:0;border:.5px solid var(--sep);background:var(--card);color:var(--hint);border-radius:16px;padding:7px 12px;font-size:13px}
-.pft button.on{border-color:var(--gold);color:var(--gold)}
-.pftb{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
-.pftb th{font-size:11px;font-weight:600;color:var(--hint);text-align:right;padding:9px 8px 6px}.pftb th:first-child,.pftb td:first-child{text-align:left}
-.pftb td{padding:8px;border-top:.5px solid var(--sep);text-align:right;position:relative;white-space:nowrap}.pftb td b{color:var(--gold);font-weight:600}
-.pftb .bar{position:absolute;right:0;top:20%;bottom:20%;background:rgba(52,199,123,.14);border-radius:4px;z-index:0}.pftb .neg .bar{background:var(--r-bg)}
 .neg{color:var(--r-tx)!important}.pin{color:var(--g-tx);font-weight:600}.pout{font-weight:600}
-.pfd{font-size:11.5px;color:var(--gold);padding:8px 12px 2px;letter-spacing:.04em}
-.pfb{height:6px;background:var(--card2);border-radius:3px;margin-top:6px;overflow:hidden}.pfb i{display:block;height:100%;background:var(--steel);border-radius:3px}.pfb i.in{background:var(--gold)}
-.pfn{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:10px}
-.pfn>div{background:var(--card2);border:.5px solid var(--sep);border-radius:12px;padding:9px 10px;display:flex;flex-direction:column;gap:2px}
-.pfn>div.bst{border-color:var(--gl)}.pfn span{font-size:12px;color:var(--hint)}.pfn b{color:var(--gold);font-size:16px;font-weight:600}.pfn em{font-style:normal;font-size:11.5px;color:var(--n-tx)}
-.pfl{display:block;margin-top:8px}.pfl span{display:block;font-size:12px;color:var(--hint);margin-bottom:3px}
-.pfg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pfg3{display:grid;grid-template-columns:1fr 1fr 70px;gap:6px;margin-top:6px}
 .tiles div.tile{cursor:default}
 </style>
 </head>
@@ -365,7 +351,7 @@ function render() {
   const VIEWS = { boshqaruv: [viewBoss, "Boshqaruv markazi"], bugun: [viewToday, "Bugun"], qoralama: [viewDrafts, "Qoralamalar"], yopish: [viewClose, "Oy yopish"],
     agentlar: [viewAgents, "Agentlar ofisi"], bot: [viewBot, esc(BTITLE)], tasdiq: [viewTasdiq, "Tasdiqlash markazi"], signal: [viewSignal, "Signal va ogohlantirishlar"],
     faoliyat: [viewFaoliyat, "Jonli faoliyat"], tarix: [viewTarix, "Harakatlar tarixi"], moliya: [viewMoliya, "Moliyaviy dashboard"], filial: [viewFilial, "Kompaniyalar va filiallar"],
-    ovoz: [viewOvoz, "Voice Studio"], pf: [viewPf, "Shaxsiy moliya"], soon: [viewSoon, (SOON[SOON_K] || SOON.kpi)[0].replace(/^\S+\s/, "")] };
+    ovoz: [viewOvoz, "Voice Studio"], soon: [viewSoon, (SOON[SOON_K] || SOON.kpi)[0].replace(/^\S+\s/, "")] };
   if (!VIEWS[TAB]) TAB = "boshqaruv";
   const title = VIEWS[TAB][1];
   const head = `<div class="top"><div class="tl"><button class="hb" id="hb" aria-label="Menyu">☰</button><div><div class="brand">FI COMMAND CENTER${proj ? " · " + esc(proj.nom).toUpperCase() : ""}</div><h1>${title}</h1></div></div>
@@ -380,7 +366,6 @@ function render() {
   if (TAB === "agentlar") bindOrg(); else { clearInterval(FTIMER); cancelAnimationFrame(SWAY); }
   if (TAB === "bot") bindBot();
   if (TAB === "ovoz") bindOvoz();
-  if (TAB === "pf") bindPf();
 }
 
 function viewToday() {
@@ -609,8 +594,6 @@ const MENU = [
   ["🤖 Claude yordamchi", [["✍️", "Qoralamalar", "t:qoralama"], ["🤖", "Claude menyusi", "c:home"], ["📝", "Yozish", "c:write"], ["👥", "Suhbatlar", "c:chats"], ["🔒", "Ruxsat", "nav:rux"],
     ["🧭", "Suhbat turlari", "nav:turi"], ["👁", "Kuzatuv", "nav:watch"], ["📋", "Xulosa", "nav:digest"], ["💡", "Tavsiya", "c:tavsiya"],
     ["🗂", "Arxiv", "c:arxiv"], ["📣", "Kanal", "c:kanal"]]],
-  ["💰 Shaxsiy moliya", [["📊", "Umumiy ko'rinish", "p:umumiy"], ["🧾", "Daromad va xarajatlar", "p:amal"], ["🗓", "Oylik reja", "p:reja"],
-    ["🎯", "Maqsadlar va xaridlar", "p:maqsad"], ["📈", "Tahlil", "p:tahlil"], ["📥", "Excel'ga yuklab olish", "x:pfxls"]]],
   ["⚙️ Sozlamalar", [["🎙", "Voice Studio", "t:ovoz"], ["🔔", "Telefon bildirishnomasi", "x:push"], ["📱", "Qurilmalar va chiqish", "x:dev"]]],
   ["Tizim", [["🕘", "Harakatlar tarixi", "t:tarix"], ["🔌", "Integratsiyalar", "s:integr"],
     ["🏠", "Bot bosh menyusi", "nav:home"], ["📘", "Ko'rsatma", "u:../?p=korsatma&b=fi"]]],
@@ -621,7 +604,7 @@ function sideHtml() {
   const proj = (S?.projects || []).find((p) => p.faol);
   return `<div class="sb"><img src="icon-192.png" alt=""><div><b>FI COMMAND CENTER</b><span>Biznes boshqaruv tizimi${proj ? " · " + esc(proj.nom) : ""}</span></div></div>` +
     MENU.map(([h, items]) => `<h4>${h}</h4>` + items.map(([i, n, k]) =>
-      `<button data-m="${esc(k)}" data-n="${esc(n)}" class="${(k === "t:" + TAB) || (TAB === "bot" && k === BKEY) || (TAB === "soon" && k === "s:" + SOON_K) || (TAB === "pf" && k === "p:" + PF_SUB) ? "on" : ""}"><i>${i}</i>${esc(n)}${k.startsWith("s:") ? `<em>tez kunda</em>` : ""}</button>`).join("")).join("");
+      `<button data-m="${esc(k)}" data-n="${esc(n)}" class="${(k === "t:" + TAB) || (TAB === "bot" && k === BKEY) || (TAB === "soon" && k === "s:" + SOON_K) ? "on" : ""}"><i>${i}</i>${esc(n)}${k.startsWith("s:") ? `<em>tez kunda</em>` : ""}</button>`).join("")).join("");
 }
 function sideOpen(v) { $("#side").classList.toggle("open", v); $("#scrim").hidden = !v; }
 $("#scrim").onclick = () => sideOpen(false);
@@ -1482,382 +1465,6 @@ function viewFilial() {
     <span class="pl ${r.yopiq ? "g" : "a"}">${r.yopiq ? "🔒 yopiq" : "🔓 ochiq"}</span></div>`).join("") + `</div>`).join("");
 }
 
-// ---------- 💰 Shaxsiy moliya (sql/056): faqat rahbarning o'zi ko'radi; agentlar va AI'ga bormaydi ----------
-// Raqamlarni baza (kod) hisoblaydi: prognoz, maqsad muddati, nasiya ortiqcha to'lovi, reja-fakt. Ilova faqat ko'rsatadi.
-let PF = null, PF_SUB = localStorage.getItem("fi_pf") || "umumiy", PF_BUSY = false;
-const PF_TABS = [["umumiy", "📊 Umumiy"], ["amal", "🧾 Amallar"], ["reja", "🗓 Reja"], ["maqsad", "🎯 Maqsadlar"], ["tahlil", "📈 Tahlil"]];
-const PF_KAT = { chiqim: ["Oziq-ovqat", "Uy-joy", "Kommunal", "Transport", "Aloqa", "Sog'liq", "Ta'lim", "Kiyim", "Oila", "Texnika", "Qarz", "Boshqa"],
-                 kirim: ["Ish haqi", "Qo'shimcha daromad", "Sovg'a", "Boshqa"] };
-const num = (v) => { const n = Number(String(v ?? "").replace(/[\s\u00a0,]/g, "").replace(/'/g, "")); return isFinite(n) ? n : NaN; };
-const sm = (v) => v == null ? "—" : money(v);
-const mln = (v) => v == null ? "—" : (Math.abs(v) >= 1e6 ? (Math.round(v / 1e5) / 10).toString().replace(".", ",") + " mln" : money(v));
-const cur = (v, val) => val === "USD" ? "$" + money(v) : money(v) + " so'm";
-const today = () => tk(Date.now()).toISOString().slice(0, 10);
-
-async function pfLoad(draw = true) {
-  if (PF_BUSY) return; PF_BUSY = true;
-  try { PF = (await api("pf_state", { oylar: 12 })).pf; }
-  catch (e) { if (e.message !== "kirish") toast(e.message, true); }
-  finally { PF_BUSY = false; if (draw && TAB === "pf") render(); }
-}
-async function pfDo(op, body, ok) {
-  try { const r = await api(op, body); toast(ok || r.natija || "✅"); $("#sheet").hidden = true; await pfLoad(); return r; }
-  catch (e) { if (e.message !== "kirish") toast(e.message, true); }
-}
-
-function viewPf() {
-  localStorage.setItem("fi_pf", PF_SUB);
-  const tabs = `<div class="pft">` + PF_TABS.map(([k, n]) => `<button data-pft="${k}" class="${k === PF_SUB ? "on" : ""}">${n}</button>`).join("") + `</div>`;
-  if (!PF) return tabs + `<div class="box"><div class="empty"><span class="spin"></span> Yuklanmoqda…</div></div>`;
-  const warn = PF.ogohlantirish ? `<div class="att a" style="border-radius:12px;margin-bottom:10px;background:var(--card)">${esc(PF.ogohlantirish)}</div>` : "";
-  const V = { umumiy: pfUmumiy, amal: pfAmallar, reja: pfReja, maqsad: pfMaqsad, tahlil: pfTahlil };
-  return tabs + warn + (V[PF_SUB] || pfUmumiy)() +
-    `<div class="act" style="margin:14px 0 4px"><button class="sec" data-pfx="xls">📥 Excel'ga yuklab olish</button><button class="sec" data-pfx="soz">⚙️ Sozlama</button></div>
-     <p class="sm" style="margin:6px 4px">🔒 Shaxsiy ma'lumot faqat sizning bazangizda. Agentlar va AI uni ko'rmaydi.</p>`;
-}
-
-function pfUmumiy() {
-  const s = PF.sozlama || {}, p = PF.prognoz || [], t = PF.tahlil || {};
-  const shu = (t.oylar || []).find((o) => o.oy === PF.oy) || { kirim: 0, chiqim: 0, saldo: 0 };
-  const tile = (v, l, sb, c = "") => `<div class="tile ${c}"><b>${v}</b><span class="lb">${l}</span><span class="sb">${sb}</span></div>`;
-  let h = `<div class="tiles">
-    ${tile(mln(shu.kirim), "Bu oy kirim", "haqiqiy, so'm")}
-    ${tile(mln(shu.chiqim), "Bu oy chiqim", p[0] ? "reja: " + mln(p[0].chiqim) : "", p[0] && shu.chiqim > p[0].chiqim ? "bad" : "")}
-    ${tile(mln(s.zaxira_qoldiq), "Zaxira", `har oy +${mln(s.zaxira_oylik)}`)}
-    ${tile(mln(s.jamgarma_qoldiq), "Jamg'arma", "maqsadlar uchun")}</div>
-    <div class="act"><button data-pfadd="chiqim">➖ Xarajat</button><button data-pfadd="kirim">➕ Daromad</button></div>`;
-  const G = (PF.maqsadlar || []);
-  if (G.length) h += `<h2>🎯 Maqsadlar</h2><div class="box">` + G.map((g) => `<div class="it row" data-pfsub="maqsad"><div class="mid"><div class="nm">${esc(g.nom)} · ${cur(g.summa, g.valyuta)}</div>
-      <div class="sm">${g.naqd_oy ? `Naqd olish: <b style="color:var(--gold)">${mon(g.naqd_oy)}</b>` : "12+ oyda yig'ilmaydi — rejani ko'ring"}${g.nasiya.length ? ` · ${g.nasiya.length} ta nasiya varianti` : ""}</div></div>
-      ${g.muddatga_ulguradi == null ? "" : `<span class="pl ${g.muddatga_ulguradi ? "g" : "r"}">${g.muddatga_ulguradi ? "muddatga ulguradi" : "muddatdan kech"}</span>`}</div>`).join("") + `</div>`;
-  if (!(PF.reja || []).length) return h + `<h2>🗓 Prognoz</h2><div class="box"><div class="empty">Prognoz uchun oylik reja kiriting: daromad (maosh) va doimiy xarajatlar (ijara, oziq-ovqat, kommunal).<div class="act" style="justify-content:center"><button data-pfedit="reja:0">➕ Reja qo'shish</button></div></div></div>`;
-  return h + `<h2>🗓 Prognoz · ${p.length} oy</h2>${pfPrognozTable(p)}<p class="sm" style="margin:6px 4px">Erkin = reja kirimi − reja chiqimi − zaxira. Jamg'arma — maqsadlar uchun yig'iladigan pul (yig'indi).</p>`;
-}
-function pfPrognozTable(p) {
-  const mx = Math.max(1, ...p.map((r) => Math.abs(r.erkin)));
-  return `<div class="box"><table class="pftb"><tr><th>Oy</th><th>Kirim</th><th>Chiqim</th><th>Erkin</th><th>Jamg'arma</th></tr>` +
-    p.map((r) => `<tr><td>${mon(r.oy)}</td><td>${mln(r.kirim)}</td><td>${mln(r.chiqim + r.zaxira)}</td>
-      <td class="${r.erkin < 0 ? "neg" : ""}"><span class="bar" style="width:${Math.round(Math.abs(r.erkin) / mx * 100)}%"></span>${mln(r.erkin)}</td><td><b>${mln(r.jamgarma)}</b></td></tr>`).join("") + `</table></div>`;
-}
-
-function pfAmallar() {
-  const A = PF.amallar || [];
-  let h = `<div class="act" style="margin:0 0 10px"><button data-pfadd="chiqim">➖ Xarajat</button><button data-pfadd="kirim">➕ Daromad</button></div>`;
-  if (!A.length) return h + `<div class="box"><div class="empty">Hali amal yo'q. Har kuni xarajat va daromadni shu yerga yozing — tahlil va Excel shundan quriladi.</div></div>`;
-  let last = "";
-  return h + `<div class="box">` + A.map((a) => {
-    const d = a.sana !== last ? `<div class="pfd">${when(a.sana + "T07:00:00Z").replace(/ \d\d:\d\d$/, "")}</div>` : ""; last = a.sana;
-    return d + `<div class="it row" data-pfedit="amal:${a.id}"><div class="mid"><div>${esc(a.kategoriya)}</div>${a.izoh ? `<div class="sm">${esc(a.izoh)}</div>` : ""}</div>
-      <b class="${a.tur === "kirim" ? "pin" : "pout"}">${a.tur === "kirim" ? "+" : "−"}${cur(a.summa, a.valyuta)}</b></div>`;
-  }).join("") + `</div>` + (A.length >= 150 ? `<p class="sm" style="margin:6px 4px">Oxirgi 150 ta ko'rsatildi. Hammasi — Excel faylida.</p>` : "");
-}
-
-function pfReja() {
-  const R = PF.reja || [];
-  const grp = (tur, t) => {
-    const L = R.filter((r) => r.tur === tur);
-    return `<h2>${t}</h2><div class="box">` + (L.length ? L.map((r) => `<div class="it row" data-pfedit="reja:${r.id}"><div class="mid"><div>${esc(r.nom)} <span class="sm">· ${esc(r.kategoriya)}</span></div>
-      <div class="sm">${mon(r.dan)} dan${r.gacha ? " " + mon(r.gacha) + " gacha" : " · muddatsiz"}${r.valyuta === "USD" ? " · " + sm(r.summa_uzs) + " so'm" : ""}</div></div><b>${cur(r.summa, r.valyuta)}</b></div>`).join("")
-      : `<div class="empty">Yo'q</div>`) + `</div>`;
-  };
-  return `<div class="act" style="margin:0 0 4px"><button data-pfedit="reja:0">➕ Reja qo'shish</button></div>
-    <p class="sm" style="margin:6px 4px">Har oy takrorlanadigan daromad va xarajatlar. Daromad o'zgarsa (masalan, fevraldan oshsa) — ikki qator: «… gacha» va «… dan».</p>` +
-    grp("kirim", "➕ Daromad") + grp("chiqim", "➖ Xarajat");
-}
-
-function pfMaqsad() {
-  const G = PF.maqsadlar || [];
-  let h = `<div class="act" style="margin:0 0 10px"><button data-pfedit="maqsad:0">➕ Maqsad qo'shish</button></div>`;
-  if (!G.length) return h + `<div class="box"><div class="empty">Masalan: kompyuter, avtomobil, ta'til. Narxi va nasiya shartlarini kiriting — qaysi oyda naqd olish mumkinligi va nasiya qancha qimmatga tushishini hisoblab beraman.</div></div>`;
-  return h + G.map((g) => {
-    const best = g.nasiya.length ? g.nasiya.reduce((a, b) => (a.ortiqcha <= b.ortiqcha ? a : b)) : null;
-    return `<div class="box" style="margin-bottom:10px"><div class="it">
-    <div class="row"><div class="mid"><div class="nm">${esc(g.nom)}</div><div class="sm">${cur(g.summa, g.valyuta)}${g.valyuta === "USD" ? " ≈ " + sm(g.summa_uzs) + " so'm" : ""}${g.muddat ? " · muddat " + mon(g.muddat) : ""}</div></div>
-      <button class="pill" data-pfedit="maqsad:${g.id}">✏️</button></div>
-    <div class="pfn"><div><span>💵 Naqd</span><b>${g.naqd_oy ? mon(g.naqd_oy) : "12+ oy"}</b><em>${g.naqd_oy ? "keyin qoladi " + mln(g.naqd_keyin_jamgarma) : "rejani oshiring"}</em><em>ortiqcha 0</em></div>` +
-      g.nasiya.map((n) => `<div class="${n === best ? "bst" : ""}"><span>💳 ${esc(n.nom)}</span><b>${n.boshlangich_oy ? mon(n.boshlangich_oy) : "—"}</b>
-        <em>${cur(n.boshlangich, g.valyuta)} + ${cur(n.oylik, g.valyuta)}×${n.oy}</em><em>oyiga ${mln(n.oylik_uzs)}${n.oylik_ulush != null ? ` (${n.oylik_ulush}% erkin puldan)` : ""}</em>
-        <em class="neg">ortiqcha ${cur(n.ortiqcha, g.valyuta)} · ${n.ortiqcha_foiz}%</em></div>`).join("") + `</div>
-    ${g.izoh ? `<div class="sm" style="margin-top:6px">${esc(g.izoh)}</div>` : ""}</div></div>`;
-  }).join("") + `<p class="sm" style="margin:6px 4px">Naqd — jamg'arma narxga yetadigan oy (maqsadlar navbat bilan). Nasiya — boshlang'ich to'lovga pul yetadigan oy.</p>`;
-}
-
-function pfTahlil() {
-  const t = PF.tahlil || {}, O = t.oylar || [], K = t.kategoriyalar || [], RF = t.reja_fakt || [];
-  if (!O.length && !RF.length) return `<div class="box"><div class="empty">Tahlil uchun «🧾 Amallar» ga xarajat va daromadlarni yozib boring.</div></div>`;
-  const mx = Math.max(1, ...O.map((o) => Math.max(o.kirim, o.chiqim)));
-  let h = `<h2>Oylar bo'yicha (haqiqiy)</h2><div class="box">` + O.slice().reverse().map((o) => `<div class="it"><div class="row"><div class="mid nm">${mon(o.oy)}</div>
-      <span class="pl ${o.saldo >= 0 ? "g" : "r"}">${o.saldo >= 0 ? "+" : ""}${mln(o.saldo)}${o.jamgarish_foiz != null ? ` · ${o.jamgarish_foiz}%` : ""}</span></div>
-      <div class="pfb"><i class="in" style="width:${o.kirim / mx * 100}%"></i></div><div class="pfb"><i style="width:${o.chiqim / mx * 100}%"></i></div>
-      <div class="sm">kirim ${mln(o.kirim)} · chiqim ${mln(o.chiqim)}</div></div>`).join("") + `</div>`;
-  const ch = RF.filter((r) => r.tur === "chiqim");
-  if (ch.length) h += `<h2>Bu oy: reja va fakt</h2><div class="box"><table class="pftb"><tr><th>Kategoriya</th><th>Reja</th><th>Fakt</th><th>%</th></tr>` +
-    ch.map((r) => `<tr><td>${esc(r.kategoriya)}</td><td>${mln(r.reja)}</td><td>${mln(r.fakt)}</td><td class="${r.foiz > 100 || (!r.reja && r.fakt) ? "neg" : ""}">${r.foiz != null ? r.foiz + "%" : "rejasiz"}</td></tr>`).join("") + `</table></div>`;
-  const kc = K.filter((k) => k.tur === "chiqim");
-  if (kc.length) h += `<h2>Xarajat kategoriyalari</h2><div class="box"><table class="pftb"><tr><th>Kategoriya</th><th>Bu oy</th><th>3 oy o'rt.</th><th>12 oy</th></tr>` +
-    kc.map((k) => `<tr><td>${esc(k.kategoriya)}</td><td class="${k.ortacha_3 && k.shu_oy > k.ortacha_3 * 1.2 ? "neg" : ""}">${mln(k.shu_oy)}</td><td>${mln(k.ortacha_3)}</td><td>${mln(k.jami)}</td></tr>`).join("") + `</table></div>
-    <p class="sm" style="margin:6px 4px">Qizil — bu oy 3 oylik o'rtachadan 20%+ ko'p yoki rejadan oshgan.</p>`;
-  return h;
-}
-
-// ---------- kiritish oynalari ----------
-function katList(tur) {
-  const all = [...new Set([...(PF_KAT[tur] || []), ...(PF?.kategoriyalar || [])])];
-  return `<datalist id="pfk">${all.map((k) => `<option value="${esc(k)}">`).join("")}</datalist>`;
-}
-const fld = (l, inp) => `<label class="pfl"><span>${l}</span>${inp}</label>`;
-const valSel = (v) => `<select id="pfV"><option value="UZS"${v !== "USD" ? " selected" : ""}>so'm</option><option value="USD"${v === "USD" ? " selected" : ""}>$ dollar</option></select>`;
-const delBtn = (tur, id) => id ? `<button class="red" id="pfDel" data-t="${tur}" data-i="${id}">🗑 O'chirish</button>` : "";
-function pfBindDel() {
-  const d = $("#pfDel"); if (!d) return;
-  d.onclick = () => { if (d.dataset.ok) return pfDo("pf_delete", { tur: d.dataset.t, id: +d.dataset.i }); d.dataset.ok = 1; d.textContent = "Rostdan o'chirilsinmi?"; };
-}
-
-function pfAmalSheet(a) {
-  const tur = a.tur || "chiqim";
-  sheet(`<h3>${tur === "kirim" ? "➕ Daromad" : "➖ Xarajat"}</h3>
-    <div class="pfg">${fld("Summa", `<input id="pfS" inputmode="decimal" value="${a.summa ?? ""}" placeholder="0">`)}${fld("Valyuta", valSel(a.valyuta))}</div>
-    ${fld("Kategoriya", `<input id="pfK" list="pfk" value="${esc(a.kategoriya || "")}" placeholder="${tur === "kirim" ? "Ish haqi" : "Oziq-ovqat"}">`)}${katList(tur)}
-    <div class="chips" style="margin:6px 0">${PF_KAT[tur].slice(0, 8).map((k) => `<button data-kat="${esc(k)}">${esc(k)}</button>`).join("")}</div>
-    <div class="pfg">${fld("Sana", `<input id="pfD" type="date" value="${a.sana || today()}">`)}${fld("Izoh", `<input id="pfI" value="${esc(a.izoh || "")}" placeholder="ixtiyoriy">`)}</div>
-    <div class="act">${delBtn("amal", a.id)}</div>`, async () => {
-    const summa = num($("#pfS").value); if (!(summa > 0)) return toast("Summani yozing", true);
-    await pfDo("pf_save", { tur: "amal", data: { id: a.id || null, tur, summa, valyuta: $("#pfV").value, kategoriya: $("#pfK").value.trim() || "Boshqa", sana: $("#pfD").value, izoh: $("#pfI").value.trim() } });
-  });
-  document.querySelectorAll("[data-kat]").forEach((b) => (b.onclick = () => ($("#pfK").value = b.dataset.kat)));
-  pfBindDel(); setTimeout(() => !a.id && $("#pfS")?.focus(), 50);
-}
-
-function pfRejaSheet(r) {
-  sheet(`<h3>🗓 ${r.id ? "Rejani tuzatish" : "Oylik reja"}</h3><p>Har oy takrorlanadigan daromad yoki xarajat.</p>
-    <div class="pfg">${fld("Turi", `<select id="pfT"><option value="chiqim">➖ Xarajat</option><option value="kirim"${r.tur === "kirim" ? " selected" : ""}>➕ Daromad</option></select>`)}
-      ${fld("Nomi", `<input id="pfN" value="${esc(r.nom || "")}" placeholder="Kvartira ijarasi">`)}</div>
-    <div class="pfg">${fld("Oyiga summa", `<input id="pfS" inputmode="decimal" value="${r.summa ?? ""}">`)}${fld("Valyuta", valSel(r.valyuta))}</div>
-    ${fld("Kategoriya", `<input id="pfK" list="pfk" value="${esc(r.kategoriya || "")}" placeholder="Uy-joy">`)}${katList(r.tur || "chiqim")}
-    <div class="pfg">${fld("Qaysi oydan", `<input id="pfA" type="month" value="${String(r.dan || PF.oy).slice(0, 7)}">`)}${fld("Qaysi oygacha", `<input id="pfB" type="month" value="${r.gacha ? String(r.gacha).slice(0, 7) : ""}">`)}</div>
-    <p class="sm">«gacha» bo'sh — muddatsiz.</p><div class="act">${delBtn("reja", r.id)}</div>`, async () => {
-    const summa = num($("#pfS").value), nom = $("#pfN").value.trim();
-    if (!nom || !(summa > 0)) return toast("Nomi va summasini yozing", true);
-    const m = (v) => v ? v + "-01" : "";
-    await pfDo("pf_save", { tur: "reja", data: { id: r.id || null, tur: $("#pfT").value, nom, summa, valyuta: $("#pfV").value,
-      kategoriya: $("#pfK").value.trim() || nom, dan: m($("#pfA").value), gacha: m($("#pfB").value) } });
-  });
-  pfBindDel();
-}
-
-function pfMaqsadSheet(g) {
-  const N = (g.nasiya_kiritilgan || []).concat([{}, {}, {}]).slice(0, 3);
-  sheet(`<h3>🎯 ${g.id ? "Maqsadni tuzatish" : "Yangi maqsad"}</h3><p>Narxi va (bo'lsa) nasiya shartlari. Hisobni baza qiladi.</p>
-    ${fld("Nomi", `<input id="pfN" value="${esc(g.nom || "")}" placeholder="MacBook Air M4">`)}
-    <div class="pfg">${fld("Narxi", `<input id="pfS" inputmode="decimal" value="${g.summa ?? ""}">`)}${fld("Valyuta", valSel(g.valyuta))}</div>
-    <div class="pfg">${fld("Muddat (ixtiyoriy)", `<input id="pfM" type="month" value="${g.muddat ? String(g.muddat).slice(0, 7) : ""}">`)}${fld("Navbat", `<input id="pfQ" inputmode="numeric" value="${g.navbat ?? 100}">`)}</div>
-    <h3 style="margin-top:12px;font-size:15px">💳 Nasiya variantlari</h3><p>Boshlang'ich · oylik to'lov · necha oy (narx valyutasida)</p>
-    ${N.map((n, i) => `<div class="pfg3"><input id="nb${i}" inputmode="decimal" placeholder="boshlang'ich" value="${n.boshlangich ?? ""}"><input id="no${i}" inputmode="decimal" placeholder="oyiga" value="${n.oylik ?? ""}"><input id="nn${i}" inputmode="numeric" placeholder="oy" value="${n.oy ?? ""}"></div>`).join("")}
-    ${fld("Izoh", `<input id="pfI" value="${esc(g.izoh || "")}" placeholder="ixtiyoriy">`)}
-    <div class="act">${g.id ? `<button class="sec" id="pfDone">✅ Olindi</button>` : ""}${delBtn("maqsad", g.id)}</div>`, async () => {
-    const summa = num($("#pfS").value), nom = $("#pfN").value.trim();
-    if (!nom || !(summa > 0)) return toast("Nomi va narxini yozing", true);
-    const nasiya = [0, 1, 2].map((i) => ({ b: num($("#nb" + i).value), o: num($("#no" + i).value), n: parseInt($("#nn" + i).value, 10) }))
-      .filter((x) => x.o > 0 && x.n > 0).map((x) => ({ nom: x.n + " oy", boshlangich: x.b > 0 ? x.b : 0, oylik: x.o, oy: x.n }));
-    await pfDo("pf_save", { tur: "maqsad", data: { id: g.id || null, nom, summa, valyuta: $("#pfV").value, muddat: $("#pfM").value ? $("#pfM").value + "-01" : "",
-      navbat: parseInt($("#pfQ").value, 10) || 100, nasiya, izoh: $("#pfI").value.trim() } });
-  });
-  const dn = $("#pfDone"); if (dn) dn.onclick = () => pfDo("pf_save", { tur: "maqsad", data: { ...g, nasiya: g.nasiya_kiritilgan, holat: "bajarildi" } }, "🎉 Maqsad bajarildi");
-  pfBindDel();
-}
-
-function pfSozSheet() {
-  const s = PF.sozlama || {};
-  sheet(`<h3>⚙️ Shaxsiy moliya sozlamasi</h3>
-    ${fld("Dollar kursi (1 $ = so'm)", `<input id="sK" inputmode="decimal" value="${s.kurs ?? ""}" placeholder="masalan, bugungi bank kursi">`)}
-    ${fld("Har oy zaxiraga (so'm)", `<input id="sZ" inputmode="decimal" value="${s.zaxira_oylik ?? 0}">`)}
-    <p class="sm">Kutilmagan xarajatlar uchun (oila, sog'liq). Prognozda erkin puldan oldin ajratiladi.</p>
-    <div class="pfg">${fld("Hozir zaxirada", `<input id="sQ" inputmode="decimal" value="${s.zaxira_qoldiq ?? 0}">`)}${fld("Hozir jamg'armada", `<input id="sJ" inputmode="decimal" value="${s.jamgarma_qoldiq ?? 0}">`)}</div>`, async () => {
-    const k = $("#sK").value.trim(), d = { kurs: k ? num(k) : "", zaxira_oylik: num($("#sZ").value) || 0, zaxira_qoldiq: num($("#sQ").value) || 0, jamgarma_qoldiq: num($("#sJ").value) || 0 };
-    if (k && !(d.kurs > 0)) return toast("Kurs noto'g'ri", true);
-    await pfDo("pf_save", { tur: "sozlama", data: d });
-  });
-}
-
-function bindPf() {
-  document.querySelectorAll("[data-pft],[data-pfsub]").forEach((b) => (b.onclick = () => { PF_SUB = b.dataset.pft || b.dataset.pfsub; render(); scrollTo(0, 0); bindSide(); }));
-  document.querySelectorAll("[data-pfadd]").forEach((b) => (b.onclick = () => pfAmalSheet({ tur: b.dataset.pfadd })));
-  document.querySelectorAll("[data-pfedit]").forEach((b) => (b.onclick = (e) => {
-    e.stopPropagation();
-    const [t, id] = b.dataset.pfedit.split(":"), n = +id;
-    if (t === "amal") return pfAmalSheet((PF.amallar || []).find((x) => x.id === n) || {});
-    if (t === "reja") return pfRejaSheet((PF.reja || []).find((x) => x.id === n) || {});
-    if (t === "maqsad") return pfMaqsadSheet((PF.maqsadlar || []).find((x) => x.id === n) || {});
-  }));
-  document.querySelectorAll("[data-pfx]").forEach((b) => (b.onclick = () => (b.dataset.pfx === "xls" ? pfExcel(b) : pfSozSheet())));
-  if (!PF && !PF_BUSY) pfLoad();
-}
-
-// ---------- 📥 Excel (.xlsx) — telefonda o'zi yasaydi, formulalar bilan; fayl hech qaerga yuborilmaydi ----------
-async function pfExcel(btn) {
-  if (btn) btn.disabled = true;
-  try {
-    const [ex, st] = await Promise.all([api("pf_export"), PF ? Promise.resolve({ pf: PF }) : api("pf_state", { oylar: 12 })]);
-    PF = st.pf;
-    const blob = new Blob([pfWorkbook(ex.pf, PF)], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
-    const name = `shaxsiy-moliya-${today()}.xlsx`;
-    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
-    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-    toast("📥 " + name + " yuklandi");
-  } catch (e) { if (e.message !== "kirish") toast(e.message, true); }
-  finally { if (btn) btn.disabled = false; }
-}
-// XLSX_BEGIN
-// Kichik XLSX yozuvchi (kutubxonasiz): ZIP «store» + SpreadsheetML. Formulalar keshlangan qiymat bilan (telefon ko'ruvchilari ham ko'rsatadi).
-const XL = (() => {
-  const CRC = new Uint32Array(256).map((_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
-  const crc32 = (b) => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
-  function zip(files) {
-    const enc = new TextEncoder(), parts = [], cen = []; let off = 0;
-    for (const [name, text] of files) {
-      const nb = enc.encode(name), data = enc.encode(text), crc = crc32(data);
-      const h = new DataView(new ArrayBuffer(30));
-      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
-      h.setUint16(10, 0, true); h.setUint16(12, 0x21, true); h.setUint32(14, crc, true); h.setUint32(18, data.length, true);
-      h.setUint32(22, data.length, true); h.setUint16(26, nb.length, true); h.setUint16(28, 0, true);
-      const c = new DataView(new ArrayBuffer(46));
-      c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, 0, true);
-      c.setUint16(12, 0, true); c.setUint16(14, 0x21, true); c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true);
-      c.setUint16(28, nb.length, true); c.setUint32(42, off, true);
-      parts.push(new Uint8Array(h.buffer), nb, data); cen.push(new Uint8Array(c.buffer), nb);
-      off += 30 + nb.length + data.length;
-    }
-    const csize = cen.reduce((s, x) => s + x.length, 0), e = new DataView(new ArrayBuffer(22));
-    e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, csize, true); e.setUint32(16, off, true);
-    const all = [...parts, ...cen, new Uint8Array(e.buffer)], out = new Uint8Array(all.reduce((s, x) => s + x.length, 0));
-    let p = 0; for (const x of all) { out.set(x, p); p += x.length; }
-    return out;
-  }
-  const x = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "");
-  const col = (i) => { let s = ""; i++; while (i) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
-  const serial = (d) => Math.round((Date.parse(String(d).slice(0, 10) + "T00:00:00Z") - Date.UTC(1899, 11, 30)) / 864e5);
-  // Hujayra: oddiy qiymat yoki {v, f, s}. s: 1 sarlavha, 2 sana, 3 son, 4 foiz, 5 oy
-  function cell(ref, c) {
-    if (c == null || c === "") return "";
-    const o = typeof c === "object" ? c : { v: c };
-    const st = o.s ? ` s="${o.s}"` : "";
-    if (o.f != null) {
-      const isNum = typeof o.v === "number" && isFinite(o.v);
-      return `<c r="${ref}"${st}${isNum ? "" : ' t="str"'}><f>${x(o.f)}</f><v>${isNum ? o.v : x(o.v ?? "")}</v></c>`;
-    }
-    if (typeof o.v === "number" && isFinite(o.v)) return `<c r="${ref}"${st}><v>${o.v}</v></c>`;
-    return `<c r="${ref}"${st} t="inlineStr"><is><t xml:space="preserve">${x(o.v)}</t></is></c>`;
-  }
-  function sheet(sh) {
-    const rows = sh.rows.map((r, i) => `<row r="${i + 1}">${r.map((c, j) => cell(col(j) + (i + 1), c)).join("")}</row>`).join("");
-    const cols = sh.widths ? `<cols>${sh.widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join("")}</cols>` : "";
-    const last = col(Math.max(1, ...sh.rows.map((r) => r.length)) - 1) + Math.max(1, sh.rows.length);
-    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">` +
-      `<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>` +
-      `${cols}<sheetData>${rows}</sheetData>${sh.filter && sh.rows.length > 1 ? `<autoFilter ref="A1:${last}"/>` : ""}</worksheet>`;
-  }
-  const STYLES = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">` +
-    `<numFmts count="2"><numFmt numFmtId="164" formatCode="dd.mm.yyyy"/><numFmt numFmtId="165" formatCode="mmm yyyy"/></numFmts>` +
-    `<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFF7F5EF"/><name val="Calibri"/></font></fonts>` +
-    `<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0B0F1A"/></patternFill></fill></fills>` +
-    `<borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="6"><xf/>` +
-    `<xf fontId="1" fillId="2" applyFont="1" applyFill="1"/><xf numFmtId="164" applyNumberFormat="1"/><xf numFmtId="3" applyNumberFormat="1"/>` +
-    `<xf numFmtId="9" applyNumberFormat="1"/><xf numFmtId="165" applyNumberFormat="1"/></cellXfs>` +
-    `<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
-  function book(sheets) {
-    const files = [
-      ["[Content_Types].xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">` +
-        `<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>` +
-        `<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>` +
-        `<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>` +
-        sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("") + `</Types>`],
-      ["_rels/.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
-        `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
-      ["xl/workbook.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>` +
-        sheets.map((s, i) => `<sheet name="${x(s.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join("") + `</sheets>` +
-        sheets.map((s, i) => s.filter && s.rows.length > 1 ? `<definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="${i}" hidden="1">'${x(s.name)}'!$A$1:$${col(s.rows[0].length - 1)}$${s.rows.length}</definedName></definedNames>` : "").join("").replace(/<\/definedNames><definedNames>/g, "") +
-        `<calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>`],
-      ["xl/_rels/workbook.xml.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
-        sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join("") +
-        `<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
-      ["xl/styles.xml", STYLES],
-      ...sheets.map((s, i) => [`xl/worksheets/sheet${i + 1}.xml`, sheet(s)]),
-    ];
-    return zip(files);
-  }
-  return { book, serial, col };
-})();
-
-// Shaxsiy moliya kitobi: Amallar (manba) → Oylik tahlil va Kategoriyalar (SUMIFS formulalari) → Reja → Prognoz → Maqsadlar
-function pfWorkbook(ex, pf) {
-  const H = (a) => a.map((v) => ({ v, s: 1 }));
-  const A = (ex.amallar || []).slice().sort((a, b) => (a.sana < b.sana ? -1 : a.sana > b.sana ? 1 : 0));
-  const mKey = (d) => String(d).slice(0, 7) + "-01";
-  const n = A.length + 1;                                     // oxirgi qator
-  const rng = (c) => `Amallar!$${c}$2:$${c}$${Math.max(2, n)}`;
-  const am = [H(["Sana", "Tur", "Kategoriya", "Summa", "Valyuta", "Kurs", "Summa (so'm)", "Oy", "Izoh"])];
-  A.forEach((a, i) => {
-    const r = i + 2, uzs = Number(a.summa_uzs);
-    am.push([{ v: XL.serial(a.sana), s: 2 }, a.tur, a.kategoriya, { v: Number(a.summa), s: 3 }, a.valyuta, { v: Number(a.kurs), s: 3 },
-      { v: uzs, f: `D${r}*F${r}`, s: 3 }, { v: XL.serial(mKey(a.sana)), f: `DATE(YEAR(A${r}),MONTH(A${r}),1)`, s: 5 }, a.izoh || ""]);
-  });
-  // oylar va kategoriyalar (keshlangan qiymatlar shu yerda hisoblanadi; Excel ochilganda formulalar qayta hisoblaydi)
-  const months = [...new Set(A.map((a) => mKey(a.sana)))].sort();
-  const sumBy = (f) => A.filter(f).reduce((s, a) => s + Number(a.summa_uzs), 0);
-  const oy = [H(["Oy", "Kirim", "Chiqim", "Saldo", "Jamg'arish %"])];
-  months.forEach((m, i) => {
-    const r = i + 2, ki = sumBy((a) => mKey(a.sana) === m && a.tur === "kirim"), ch = sumBy((a) => mKey(a.sana) === m && a.tur === "chiqim");
-    oy.push([{ v: XL.serial(m), s: 5 },
-      { v: ki, f: `SUMIFS(${rng("G")},${rng("H")},A${r},${rng("B")},"kirim")`, s: 3 },
-      { v: ch, f: `SUMIFS(${rng("G")},${rng("H")},A${r},${rng("B")},"chiqim")`, s: 3 },
-      { v: ki - ch, f: `B${r}-C${r}`, s: 3 },
-      { v: ki > 0 ? (ki - ch) / ki : "", f: `IF(B${r}>0,D${r}/B${r},"")`, s: 4 }]);
-  });
-  if (months.length) {
-    const r = months.length + 2, L = months.length + 1;
-    const tk2 = sumBy((a) => a.tur === "kirim"), tc2 = sumBy((a) => a.tur === "chiqim");
-    oy.push([{ v: "Jami", s: 1 }, ...[["B", tk2], ["C", tc2], ["D", tk2 - tc2]].map(([c, v]) => ({ v, f: `SUM(${c}2:${c}${L})`, s: 3 })),
-      { v: tk2 > 0 ? (tk2 - tc2) / tk2 : "", f: `IF(B${r}>0,D${r}/B${r},"")`, s: 4 }]);
-  }
-  const cats = [...new Set(A.filter((a) => a.tur === "chiqim").map((a) => a.kategoriya))].sort();
-  const kt = [[{ v: "Kategoriya (chiqim)", s: 1 }, ...months.map((m) => ({ v: XL.serial(m), s: 5 })), { v: "Jami", s: 1 }, { v: "Ulush", s: 1 }]];
-  const tot = sumBy((a) => a.tur === "chiqim"), last = XL.col(months.length + 1);
-  cats.forEach((k, i) => {
-    const r = i + 2;
-    const row = [k, ...months.map((m, j) => ({ v: sumBy((a) => a.tur === "chiqim" && a.kategoriya === k && mKey(a.sana) === m),
-      f: `SUMIFS(${rng("G")},${rng("C")},$A${r},${rng("H")},${XL.col(j + 1)}$1,${rng("B")},"chiqim")`, s: 3 }))];
-    const kj = sumBy((a) => a.tur === "chiqim" && a.kategoriya === k);
-    row.push({ v: kj, f: `SUM(B${r}:${XL.col(months.length)}${r})`, s: 3 }, { v: tot ? kj / tot : "", f: `IF(SUM($${last}$2:$${last}$${cats.length + 1})>0,${last}${r}/SUM($${last}$2:$${last}$${cats.length + 1}),"")`, s: 4 });
-    kt.push(row);
-  });
-  const rj = [H(["Nomi", "Tur", "Kategoriya", "Oyiga", "Valyuta", "Dan", "Gacha", "Izoh"])].concat((ex.reja || []).map((r) =>
-    [r.nom, r.tur, r.kategoriya, { v: Number(r.summa), s: 3 }, r.valyuta, { v: XL.serial(r.dan), s: 5 }, r.gacha ? { v: XL.serial(r.gacha), s: 5 } : "muddatsiz", r.izoh || ""]));
-  const pg = [H(["Oy", "Reja kirim", "Reja chiqim", "Zaxira", "Erkin", "Zaxira jami", "Jamg'arma"])].concat((pf.prognoz || []).map((p, i) => {
-    const r = i + 2;
-    return [{ v: XL.serial(p.oy), s: 5 }, { v: p.kirim, s: 3 }, { v: p.chiqim, s: 3 }, { v: p.zaxira, s: 3 }, { v: p.erkin, f: `B${r}-C${r}-D${r}`, s: 3 },
-      { v: p.zaxira_jami, s: 3 }, { v: p.jamgarma, f: i ? `G${r - 1}+E${r}` : `${Number(pf.sozlama?.jamgarma_qoldiq || 0)}+E${r}`, s: 3 }];
-  }));
-  const mq = [H(["Maqsad", "Narx", "Valyuta", "Narx (so'm)", "Variant", "Boshlang'ich", "Oyiga", "Oy", "Jami to'lov", "Ortiqcha", "Ortiqcha %", "Qachon"])];
-  (pf.maqsadlar || []).forEach((g) => {
-    mq.push([g.nom, { v: Number(g.summa), s: 3 }, g.valyuta, { v: g.summa_uzs ?? "", s: 3 }, "Naqd", { v: Number(g.summa), s: 3 }, 0, 0,
-      { v: Number(g.summa), s: 3 }, { v: 0, s: 3 }, { v: 0, s: 4 }, g.naqd_oy ? { v: XL.serial(g.naqd_oy), s: 5 } : "12+ oy"]);
-    g.nasiya.forEach((v) => {
-      const r = mq.length + 1;
-      mq.push([g.nom, { v: Number(g.summa), s: 3 }, g.valyuta, { v: g.summa_uzs ?? "", s: 3 }, "Nasiya " + v.nom, { v: v.boshlangich, s: 3 }, { v: v.oylik, s: 3 }, v.oy,
-        { v: v.jami, f: `F${r}+G${r}*H${r}`, s: 3 }, { v: v.ortiqcha, f: `I${r}-B${r}`, s: 3 }, { v: v.ortiqcha / Number(g.summa), f: `J${r}/B${r}`, s: 4 },
-        v.boshlangich_oy ? { v: XL.serial(v.boshlangich_oy), s: 5 } : "—"]);
-    });
-  });
-  return XL.book([
-    { name: "Amallar", rows: am, widths: [12, 9, 18, 14, 8, 10, 16, 11, 30], filter: true },
-    { name: "Oylik tahlil", rows: oy, widths: [12, 16, 16, 16, 13] },
-    { name: "Kategoriyalar", rows: kt, widths: [22, ...months.map(() => 13), 15, 9] },
-    { name: "Reja", rows: rj, widths: [22, 9, 16, 14, 8, 11, 11, 24] },
-    { name: "Prognoz", rows: pg, widths: [12, 15, 15, 13, 15, 15, 15] },
-    { name: "Maqsadlar", rows: mq, widths: [20, 11, 8, 14, 14, 13, 10, 5, 13, 11, 11, 11] },
-  ]);
-}
-// XLSX_END
 
 function goKey(k, n) {
   sideOpen(false);
@@ -1867,8 +1474,6 @@ function goKey(k, n) {
   if (k === "x:dev") return $("#menu").click();
   if (k === "x:push") return pushSheet();
   if (k === "x:rail") return railOpen(true);
-  if (k === "x:pfxls") return pfExcel();
-  if (k.startsWith("p:")) { PF_SUB = k.slice(2); goTab("pf"); return pfLoad(); }
   BM = []; BREP = null; BTITLE = n || k; BKEY = k; goTab("bot"); botPress(k, null);
 }
 
@@ -1879,7 +1484,6 @@ async function load(force = false) {
   try {
     const [st, fd, ds] = await Promise.all([api("state"), api("feed"), api("dash").catch(() => null)]);
     S = st; FEED = fd.feed || []; DASH = ds;
-    if (TAB === "pf") await pfLoad(false);
     (S.callable || []).forEach((a) => (AGN[a.id] = a.nom));
     (S.office?.agentlar || []).forEach((a) => (AGN[a.agent] = a.nom));
     $("#nav").hidden = false;
