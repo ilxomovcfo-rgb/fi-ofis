@@ -55,7 +55,7 @@ textarea{min-height:96px;resize:vertical}
 .att:last-child{border-bottom:0}.att.r{border-left-color:#EF5B5B}.att.a{border-left-color:#F0B54A}.att.b{border-left-color:var(--blue)}.att>span{color:var(--gold);font-size:20px}
 .fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .fcell{display:flex;flex-direction:column;gap:6px;align-items:flex-start;background:var(--card);border:.5px solid var(--sep);border-radius:12px;padding:10px 12px;color:var(--ivory);font:inherit;font-size:13.5px;text-align:left}
-.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{border:.5px dashed var(--steel);background:transparent;color:var(--hint);border-radius:16px;padding:6px 11px;font-size:12.5px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button.on{border-style:solid;border-color:var(--gold);color:var(--gold);font-weight:600}.chips .add{border-color:var(--gl);color:var(--gold)}.chips button{border:.5px dashed var(--steel);background:transparent;color:var(--hint);border-radius:16px;padding:6px 11px;font-size:12.5px}
 #side em{margin-left:auto;font-style:normal;font-size:9.5px;color:var(--steel);border:.5px solid var(--steel);border-radius:6px;padding:0 4px}
 .empty{padding:18px 12px;text-align:center;color:var(--hint);font-size:14px}
 .more{display:block;width:100%;background:transparent;border:0;color:var(--gold);padding:10px;font-size:14px}
@@ -120,7 +120,7 @@ nav .bd{position:absolute;top:0;left:calc(50% + 6px);background:var(--gold);colo
 .lim .big{font-size:30px;font-weight:700;color:var(--gold);line-height:1.1;font-variant-numeric:tabular-nums}
 .lim .pfb{height:8px;margin:10px 0 6px}
 .qa{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:13.5px;padding:12px}
-.qa b{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.qa span{color:var(--hint)}
+.qa b{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.qa b em{display:block;font-style:normal;font-size:11px;font-weight:400;color:var(--hint);white-space:normal;max-width:150px;margin-left:auto}.qa span{color:var(--hint)}
 .spark{display:block;width:100%;height:46px;margin-top:6px}
 .acc{display:flex;align-items:center;gap:10px}.acc i{font-style:normal;font-size:22px}
 .tr2{color:var(--b-tx);font-weight:600}
@@ -194,8 +194,8 @@ function rich(s) {
 // Raqamlarni baza (kod) hisoblaydi: prognoz, maqsad muddati, nasiya ortiqcha to'lovi, reja-fakt. Ilova faqat ko'rsatadi.
 let PF = null, PF_SUB = localStorage.getItem("pul_tab") || "umumiy", PF_BUSY = false;
 const PF_TABS = [["umumiy", "📊 Umumiy"], ["amal", "🧾 Amallar"], ["reja", "🗓 Reja"], ["maqsad", "🎯 Maqsadlar"], ["tahlil", "📈 Tahlil"]];
-const PF_KAT = { chiqim: ["Oziq-ovqat", "Uy-joy", "Kommunal", "Transport", "Aloqa", "Sog'liq", "Ta'lim", "Kiyim", "Oila", "Texnika", "Qarz", "Boshqa"],
-                 kirim: ["Ish haqi", "Qo'shimcha daromad", "Sovg'a", "Boshqa"] };
+const PF_KAT = { chiqim: ["Oziq-ovqat", "Uy-joy", "Kommunal", "Transport", "Aloqa", "Sog'liq", "Ta'lim", "Kiyim", "Oila", "Texnika", "Boshqa"],
+                 kirim: ["Ish haqi", "Bonus", "Qo'shimcha daromad", "Biznes", "Ijara daromadi", "Sovg'a", "Boshqa"] };
 const num = (v) => { const n = Number(String(v ?? "").replace(/[\s\u00a0,]/g, "").replace(/'/g, "")); return isFinite(n) ? n : NaN; };
 const sm = (v) => v == null ? "—" : money(v);
 const mln = (v) => v == null ? "—" : (Math.abs(v) >= 1e6 ? (Math.round(v / 1e5) / 10).toString().replace(".", ",") + " mln" : money(v));
@@ -273,13 +273,17 @@ function pfUmumiy() {
   </div>`;
 
   // 5 kundalik savol
-  const yetadi = L.yetadi_kun == null ? "— (o'rtacha sarf yo'q)" : L.yetadi_kun >= 365 ? "1 yildan ortiq" : `${L.yetadi_kun} kun (${sana(new Date(Date.parse(d.bugun) + L.yetadi_kun * 864e5).toISOString())})`;
+  // Javoblarni baza hisoblaydi (shaxsiy.savollar): kelajak sanali to'lovlar, qarzlar va reja kunma-kun hisobga olinadi
+  const S = C.savollar;
+  const yetadi = S ? (S.yetmaydi_sana ? `${sana(S.yetmaydi_sana)} (${S.yetmaydi_kun} kundan keyin)` : `${Math.round(S.kun / 30)} oy ichida yetadi`)
+    : L.yetadi_kun == null ? "— (o'rtacha sarf yo'q)" : L.yetadi_kun >= 365 ? "1 yildan ortiq" : `${L.yetadi_kun} kun`;
+  const qz = S && (S.olingan || S.berilgan) ? `<em>pul ${mln(S.pul)}${S.olingan ? " − qarzim " + mln(S.olingan) : ""}${S.berilgan ? " + menga qarz " + mln(S.berilgan) : ""}</em>` : "";
   h += `<h2>❓ Har kungi 5 savol</h2><div class="box qa">
     <span>Hozir qancha pulim bor?</span><b>${money(P.jami)}</b>
-    <span>Bugun qancha sarflasam bo'ladi?</span><b>${money(L.bugun_limit)}</b>
-    <span>Qarzlar yopilsa nima qoladi?</span><b>${money(sof)}</b>
-    <span>Qachon pul yetmay qolishi mumkin?</span><b>${L.defitsit ? "hozir ham yetmayapti" : yetadi}</b>
-    <span>1 yildan keyin kapital (reja bo'yicha)?</span><b>${yil == null ? "— reja kiriting" : money(yil)}</b></div>
+    <span>Bugun qancha sarflasam bo'ladi?</span><b>${money(L.bugun_limit)}${d.majburiy_jami ? `<em>${mln(d.majburiy_jami)} to'lov ${sana(kd.sana)} gacha ayirildi</em>` : ""}</b>
+    <span>Qarzlar yopilsa nima qoladi?</span><b>${money(S ? S.qarzsiz : sof)}${qz}</b>
+    <span>Qachon pul yetmay qolishi mumkin?</span><b>${L.defitsit ? "hozir ham yetmayapti" : yetadi}${S && !S.ortacha_kunlik ? "<em>o'rtacha kunlik sarf hali yo'q — faqat rejadagi to'lovlar</em>" : ""}</b>
+    <span>1 yildan keyin kapital (reja bo'yicha)?</span><b>${S ? money(S.kapital_1yil) : yil == null ? "— reja kiriting" : money(yil)}${S ? "<em>pul + rejadagi kirim/chiqim − qarzlar</em>" : ""}</b></div>
     `;
   h += pfSalomatlikMini() + pfTavsiyaBox(5) + pfKalendarBox(7, "📅 Keyingi 7 kun");
 
@@ -465,40 +469,59 @@ function pfTahlil() {
 const QT = { qarz_ol: ["Qarz olindi", 1], qarz_qayt: ["Qarz qaytarildi", -1], qarz_ber: ["Qarz berildi", -1], qarz_qaytdi: ["Qarz qaytdi", 1] };
 const qNom = (id) => (PF.cfo?.qarzlar || []).find((q) => q.id === id)?.kontragent || "qarz";
 function pfQarzlar() {
-  const Q = PF.cfo?.qarzlar || [], B = PF.cfo?.balans, faol = Q.filter((q) => q.holat === "faol"), yop = Q.filter((q) => q.holat !== "faol");
+  const Q = PF.cfo?.qarzlar || [], B = PF.cfo?.balans, faol = Q.filter((q) => q.holat === "faol"), yop = Q.filter((q) => q.holat === "yopildi");
+  const rj = Q.filter((q) => q.holat === "reja"), um = Q.filter((q) => q.holat === "umidsiz");
   const ol = faol.filter((q) => q.yonalish === "olingan"), be = faol.filter((q) => q.yonalish === "berilgan");
   let h = `<div class="tiles"><div class="tile ${B?.majburiyatlar.olingan_qarzlar ? "warn" : ""}"><b>${mln(B?.majburiyatlar.olingan_qarzlar ?? 0)}</b><span class="lb">Men qarzdorman</span><span class="sb">${ol.length} ta qarz</span></div>
-    <div class="tile"><b>${mln(B?.aktivlar.berilgan_qarzlar ?? 0)}</b><span class="lb">Menga qarzdor</span><span class="sb">${be.length} ta qarz</span></div></div>
+    <div class="tile"><b>${mln(B?.aktivlar.berilgan_qarzlar ?? 0)}</b><span class="lb">Menga qarzdor</span><span class="sb">${be.length} ta qarz${B?.aktivlar.umidsiz_qarzlar ? " · umidsiz " + mln(B.aktivlar.umidsiz_qarzlar) : ""}</span></div></div>
     <div class="act"><button data-pfedit="qarz:0">➕ Qarz oldim</button><button class="sec" data-pfedit="qarz:0b">➖ Qarz berdim</button></div>
-    <p class="sm" style="margin:6px 4px">Qarz olish va qaytarish daromad ham, xarajat ham emas: pul hamyonga kiradi yoki chiqadi, Balansda majburiyat/debitorlik bo'ladi. Foiz — xarajat. Oylik to'lov kuni berilsa, kunlik limit uni oldindan ayiradi.</p>`;
+    <p class="sm" style="margin:6px 4px">Qarz olish va qaytarish daromad ham, xarajat ham emas: pul hamyonga kiradi yoki chiqadi, Balansda majburiyat/debitorlik bo'ladi. Foizsiz (islom moliyasi). Oylik to'lov kuni berilsa, kunlik limit uni oldindan ayiradi. Kelajakdagi qarzni «📅 Reja» qilib qo'ysangiz, vaqti yaqinlashganda botga eslatma keladi.</p>`;
   if (!Q.length) return h + `<div class="box"><div class="empty">Qarz yo'q. Eski qarzni ham kiritsa bo'ladi: hamyonni tanlamang — pul harakati yozilmaydi, faqat qoldiq.</div></div>`;
   const kart = (q) => {
     const p = q.jami > 0 ? Math.min(100, q.qaytgan / q.jami * 100) : 0;
     return `<div class="qz drl" data-pfedit="qarz:${q.id}"><div class="row"><div class="mid"><div class="nm">${esc(q.kontragent)}</div>
-      <div class="sm">${q.oylik ? "oyiga " + cur(q.oylik, q.valyuta) + (q.tolov_kun ? ", " + q.tolov_kun + "-kuni" : "") + " · " : ""}${q.muddat ? "muddat " + sana(q.muddat) : "muddatsiz"}${q.foiz_yillik ? " · " + q.foiz_yillik + "% yillik" : ""}</div></div>
+      <div class="sm">${q.oylik ? "oyiga " + cur(q.oylik, q.valyuta) + (q.tolov_kun ? ", " + q.tolov_kun + "-kuni" : "") + " · " : ""}${q.muddat ? "muddat " + sana(q.muddat) : "muddatsiz"}</div></div>
       <div style="text-align:right"><b class="${q.kechikkan ? "neg" : ""}">${cur(q.qoldiq, q.valyuta)}</b>${q.valyuta === "USD" ? `<div class="sm">≈ ${money(q.qoldiq_uzs)} so'm</div>` : ""}</div></div>
       <div class="pfb"><i class="in" style="width:${p}%"></i></div><div class="sm">${q.yonalish === "olingan" ? "qaytarildi" : "qaytdi"} ${cur(q.qaytgan, q.valyuta)} / ${cur(q.jami, q.valyuta)}${q.foiz_tolangan ? " · foiz " + mln(q.foiz_tolangan) : ""}${q.kechikkan ? " · <span style='color:var(--r-tx)'>muddati o'tgan</span>" : ""}</div></div>`;
   };
+  const rejaKart = (q) => `<div class="qz drl" data-pfedit="qarz:${q.id}"><div class="row"><div class="mid"><div class="nm">${q.yonalish === "olingan" ? "➕" : "➖"} ${esc(q.kontragent)}</div>
+      <div class="sm">${q.yonalish === "olingan" ? "olaman" : "beraman"} ${sana(q.sana)}${q.muddat ? " · qaytarish " + sana(q.muddat) : ""}${q.eslat ? " · 🔔" : ""}</div></div>
+      <b>${cur(q.reja_summa, q.valyuta)}</b></div></div>`;
+  const umKart = (q) => `<div class="qz drl" data-pfedit="qarz:${q.id}"><div class="row"><div class="mid"><div class="nm">${esc(q.kontragent)}</div>
+      <div class="sm">${q.umidsiz_sana ? sana(q.umidsiz_sana) + " dan hisobdan chiqarilgan" : "umidsiz"} · qaytdi ${cur(q.qaytgan, q.valyuta)} / ${cur(q.jami, q.valyuta)}</div></div>
+      <b class="neg">${cur(q.qoldiq, q.valyuta)}</b></div></div>`;
+  if (rj.length) h += `<h2>📅 Rejada</h2><div class="box">${rj.map(rejaKart).join("")}</div>`;
   if (ol.length) h += `<h2>Men qarzdorman</h2><div class="box">${ol.map(kart).join("")}</div>`;
   if (be.length) h += `<h2>Menga qarzdor</h2><div class="box">${be.map(kart).join("")}</div>`;
+  if (um.length) h += `<h2>⚠️ Umidsiz qarzlar</h2><div class="box">${um.map(umKart).join("")}</div><p class="sm" style="margin:6px 4px">Balansdagi «Menga qarzdor»ga kirmaydi; belgilangan oyda P&L'da «Umidsiz qarz» xarajati. Keyin qaytsa — daromad.</p>`;
   if (yop.length) h += `<h2>Yopilgan</h2><div class="box">${yop.map(kart).join("")}</div>`;
   return h + pfKalendarBox(60, "📅 Qarz to'lovlari jadvali", (x) => x.qarz_id);
 }
 function pfQarzSheet(q) {
   const ol = q.yonalish !== "berilgan", hs = (PF.hisoblar || []).some((h) => h.faol);
-  sheet(`<h3>${q.id ? "✏️ Qarzni tuzatish" : ol ? "➕ Qarz oldim" : "➖ Qarz berdim"}</h3><p>${q.id ? "Summa harakatlari kartochkada: to'lov va qo'shimcha." : "Hamyon tanlansa, pul shu hamyonga " + (ol ? "kiradi" : "chiqadi") + ". Eski qarz bo'lsa — «hamyonsiz»."}</p>
+  const rj = q.holat === "reja";
+  sheet(`<h3>${rj ? "📅 Rejadagi qarz" : q.id ? "✏️ Qarzni tuzatish" : ol ? "➕ Qarz oldim" : "➖ Qarz berdim"}</h3><p>${q.id ? "Summa harakatlari kartochkada: to'lov va qo'shimcha." : "Hamyon tanlansa, pul shu hamyonga " + (ol ? "kiradi" : "chiqadi") + ". Eski qarz bo'lsa — «hamyonsiz»."}</p>
     ${fld(ol ? "Kimdan (ism yoki bank)" : "Kimga", `<input id="qK" value="${esc(q.kontragent || "")}" placeholder="${ol ? "Ali aka / Kapitalbank" : "Jasur"}">`)}
-    ${q.id ? "" : `<div class="pfg">${fld("Summa", `<input id="qS" inputmode="decimal" placeholder="0">`)}${fld("Valyuta", `<select id="qV"><option value="UZS">so'm</option><option value="USD">$ dollar</option></select>`)}</div>
-    ${hs ? fld("Hamyon", hisobSel("qH", null)) : ""}`}
-    <div class="pfg">${fld("Sana", `<input id="qD" type="date" value="${q.sana || today()}">`)}${fld("Qaytarish muddati", `<input id="qM" type="date" value="${q.muddat || ""}">`)}</div>
-    <div class="pfg3">${fld("Oylik to'lov", `<input id="qO" inputmode="decimal" value="${q.oylik ?? ""}" placeholder="ixtiyoriy">`)}${fld("Yillik foiz %", `<input id="qF" inputmode="decimal" value="${q.foiz_yillik ?? ""}" placeholder="0">`)}${fld("Kuni", `<input id="qT" inputmode="numeric" value="${q.tolov_kun ?? ""}" placeholder="5">`)}</div>
+    ${q.id && !rj ? "" : `<div class="pfg">${fld("Summa", `<input id="qS" inputmode="decimal" placeholder="0" value="${q.reja_summa ?? ""}">`)}${rj ? "" : fld("Valyuta", `<select id="qV"><option value="UZS">so'm</option><option value="USD">$ dollar</option></select>`)}</div>
+    ${hs ? fld("Hamyon", hisobSel("qH", q.reja_hisob_id ?? null)) : ""}`}
+    ${q.id ? "" : `<label class="chk2"><input type="checkbox" id="qR"> 📅 Hali ${ol ? "olmadim" : "bermadim"} — reja (sana kelajakda; pul harakati hozir yozilmaydi)</label>`}
+    <div class="pfg">${fld(ol ? "Olish sanasi" : "Berish sanasi", `<input id="qD" type="date" value="${q.sana || today()}">`)}${fld("Qaytarish muddati", `<input id="qM" type="date" value="${q.muddat || ""}">`)}</div>
+    <div class="pfg">${fld("Oylik to'lov", `<input id="qO" inputmode="decimal" value="${q.oylik ?? ""}" placeholder="ixtiyoriy">`)}${fld("Har oy nechanchi kuni", `<input id="qT" inputmode="numeric" value="${q.tolov_kun ?? ""}" placeholder="5">`)}</div>
     ${fld("Izoh", `<input id="qI" value="${esc(q.izoh || "")}" placeholder="ixtiyoriy">`)}
-    <div class="act">${q.id && q.holat === "yopildi" ? `<button class="sec" id="qOpen">↩️ Qayta ochish</button>` : ""}${q.id ? `<button class="red" id="pfDel" data-t="qarz" data-i="${q.id}">🗄 Yopish / o'chirish</button>` : ""}</div>`, async () => {
+    <label class="chk2"><input type="checkbox" id="qE"${q.eslat === false ? "" : " checked"}> 🔔 Botda eslatish: ${ol ? "olish va qaytarish" : "berish va qaytarib olish"} kunidan oldin (3 kun, 1 kun, kuni), oylik to'lovdan 1 kun oldin</label>
+    <div class="act">${q.id && q.holat === "yopildi" ? `<button class="sec" id="qOpen">↩️ Qayta ochish</button>` : ""}${q.id ? `<button class="red" id="pfDel" data-t="qarz" data-i="${q.id}">${rj ? "🗑 Rejani bekor qilish" : "🗄 Yopish / o'chirish"}</button>` : ""}</div>`, async () => {
     const kontragent = $("#qK").value.trim(); if (!kontragent) return toast("Ismini yozing", true);
-    const o = num($("#qO").value), f = num($("#qF").value), t = parseInt($("#qT").value, 10);
+    const o = num($("#qO").value), t = parseInt($("#qT").value, 10);
     const d = { id: q.id || null, yonalish: q.yonalish || "olingan", kontragent, sana: $("#qD").value, muddat: $("#qM").value,
-      oylik: o > 0 ? o : "", foiz_yillik: f >= 0 && $("#qF").value.trim() ? f : "", tolov_kun: t >= 1 && t <= 31 ? t : "", izoh: $("#qI").value.trim() };
+      oylik: o > 0 ? o : "", tolov_kun: t >= 1 && t <= 31 ? t : "", izoh: $("#qI").value.trim(),
+      eslat: $("#qE").checked };
+    if (rj) {
+      d.summa = num($("#qS").value); if (!(d.summa > 0)) return toast("Summani yozing", true);
+      d.hisob_id = $("#qH")?.value ? +$("#qH").value : null;
+      const hv = $("#qH")?.selectedOptions[0]?.dataset.v; if (d.hisob_id && hv !== q.valyuta) return toast("Hamyon valyutasi qarz valyutasi bilan bir xil bo'lsin", true);
+    }
     if (!q.id) {
+      d.reja = $("#qR").checked;
       d.summa = num($("#qS").value); if (!(d.summa > 0)) return toast("Summani yozing", true);
       d.valyuta = $("#qV").value; d.hisob_id = $("#qH")?.value ? +$("#qH").value : null;
       const hv = $("#qH")?.selectedOptions[0]?.dataset.v; if (d.hisob_id && hv !== d.valyuta) return toast("Hamyon valyutasi qarz valyutasi bilan bir xil bo'lsin", true);
@@ -506,16 +529,53 @@ function pfQarzSheet(q) {
     await pfDo("pf_save", { tur: "sozlama", data: { qarz: d } }, "✅ Qarz saqlandi");
   });
   const op = $("#qOpen"); if (op) op.onclick = () => pfDo("pf_save", { tur: "sozlama", data: { qarz: { id: q.id, holat: "faol" } } }, "↩️ Qarz ochildi");
+  const qr = $("#qR"), qd = $("#qD");
+  if (qr) { qd.onchange = () => { if (qd.value > today()) qr.checked = true; }; }
   pfBindDel();
+}
+// 📅 Rejadagi qarz: hali olinmagan/berilmagan — vaqti kelganda «✅ Oldim / Berdim»
+function pfQarzRejaKarta(q) {
+  const ol = q.yonalish === "olingan";
+  $("#sheetIn").innerHTML = `<h3>📅 ${esc(q.kontragent)}</h3><p>Reja: ${ol ? "qarz olaman" : "qarz beraman"} · ${sana(q.sana)}${q.eslat === false ? "" : " · 🔔 botda eslatiladi"}</p>
+    <div class="pfn"><div><span>Summa</span><b>${cur(q.reja_summa, q.valyuta)}</b></div><div><span>Qaytarish muddati</span><b>${q.muddat ? sana(q.muddat) : "—"}</b></div>
+      ${q.oylik ? `<div><span>Oylik to'lov</span><b>${cur(q.oylik, q.valyuta)}</b>${q.tolov_kun ? `<em>${q.tolov_kun}-kuni</em>` : ""}</div>` : ""}</div>
+    <p class="sm">Pul harakati hali yozilmagan, Balansga ta'sir qilmaydi. ${ol ? "Olganingizda" : "Berganingizda"} pastdagi tugmani bosing.</p>
+    <div class="act"><button id="qDo">✅ ${ol ? "Oldim" : "Berdim"}</button><button class="sec" id="qEd">✏️ Shartlar</button></div>
+    <div class="act" style="margin-top:12px"><button class="sec" id="shNo">Yopish</button></div>`;
+  $("#sheet").hidden = false; $("#shNo").onclick = () => ($("#sheet").hidden = true);
+  $("#qEd").onclick = () => pfQarzSheet(q);
+  $("#qDo").onclick = () => pfQarzBajarSheet(q);
+}
+function pfQarzBajarSheet(q) {
+  const ol = q.yonalish === "olingan", hs = (PF.hisoblar || []).some((h) => h.faol);
+  sheet(`<h3>✅ ${ol ? "Qarz oldim" : "Qarz berdim"} · ${esc(q.kontragent)}</h3><p>Rejadagi qarz ochiladi: pul hamyonga ${ol ? "kiradi" : "chiqadi"}, Balansda ${ol ? "majburiyat" : "debitorlik"} bo'ladi.</p>
+    <div class="pfg">${fld("Summa", `<input id="bS" inputmode="decimal" value="${q.reja_summa ?? ""}">`)}${fld("Sana", `<input id="bD" type="date" value="${today()}">`)}</div>
+    ${hs ? fld("Hamyon", hisobSel("bH", q.reja_hisob_id ?? null)) : ""}`, async () => {
+    const summa = num($("#bS").value); if (!(summa > 0)) return toast("Summani yozing", true);
+    const hid = $("#bH")?.value ? +$("#bH").value : null, hv = $("#bH")?.selectedOptions[0]?.dataset.v;
+    if (hid && hv !== q.valyuta) return toast("Hamyon valyutasi qarz valyutasi bilan bir xil bo'lsin", true);
+    await pfDo("pf_save", { tur: "sozlama", data: { qarz: { id: q.id, bajar: true, summa, sana: $("#bD").value, hisob_id: hid } } }, "✅ Qarz ochildi");
+  });
+}
+// ⚠️ Umidsiz qarz (faqat men bergan): Balansdan chiqadi, P&L'ga xarajat; qaytsa — daromad
+function pfUmidsizSheet(q) {
+  sheet(`<h3>⚠️ Umidsiz qarz · ${esc(q.kontragent)}</h3>
+    <p>Qaytishiga umid qolmagan bo'lsa belgilang. Qolgan <b>${cur(q.qoldiq, q.valyuta)}</b> Balansdagi «Menga qarzdor»dan chiqadi va shu oyda P&L'ga «Umidsiz qarz» xarajati bo'ladi.
+    Keyin qaytsa — «💰 Qaytarib berdi» bilan yozing, daromad bo'ladi. Istalgan payt «↩️ Umidsiz emas» bilan qaytarsa bo'ladi.</p>
+    ${fld("Qaysi sanadan", `<input id="uD" type="date" value="${today()}">`)}`,
+    () => pfDo("pf_save", { tur: "sozlama", data: { qarz: { id: q.id, holat: "umidsiz", umidsiz_sana: $("#uD").value } } }, "⚠️ Umidsiz deb belgilandi"));
+  $("#shOk").textContent = "⚠️ Umidsiz deb belgilash";
 }
 function pfQarzKarta(q) {
   if (!q.id) return;
   const ol = q.yonalish === "olingan", A = q.amallar || [];
-  $("#sheetIn").innerHTML = `<h3>🤝 ${esc(q.kontragent)}</h3><p>${ol ? "Men qarzdorman" : "Menga qarzdor"} · ${q.holat === "faol" ? "ochiq" : "yopilgan"}</p>
+  if (q.holat === "reja") return pfQarzRejaKarta(q);
+  const HL = { faol: "ochiq", yopildi: "yopilgan", umidsiz: "⚠️ umidsiz" + (q.umidsiz_sana ? " (" + sana(q.umidsiz_sana) + " dan)" : "") };
+  $("#sheetIn").innerHTML = `<h3>🤝 ${esc(q.kontragent)}</h3><p>${ol ? "Men qarzdorman" : "Menga qarzdor"} · ${HL[q.holat] || q.holat}${q.eslat === false ? "" : q.holat === "faol" && (q.muddat || q.oylik) ? " · 🔔 eslatma bor" : ""}</p>
     <div class="pfn"><div><span>Qoldiq</span><b>${cur(q.qoldiq, q.valyuta)}</b>${q.valyuta === "USD" ? `<em>≈ ${money(q.qoldiq_uzs)} so'm</em>` : ""}</div>
       <div><span>Jami ${ol ? "olingan" : "berilgan"}</span><b>${cur(q.jami, q.valyuta)}</b></div><div><span>${ol ? "Qaytarildi" : "Qaytdi"}</span><b>${cur(q.qaytgan, q.valyuta)}</b></div>
       ${q.foiz_tolangan ? `<div><span>Foiz</span><b>${money(q.foiz_tolangan)}</b><em>so'm, ${ol ? "xarajat" : "daromad"}</em></div>` : ""}</div>
-    <div class="act"><button id="qPay">${ol ? "💸 To'lov qildim" : "💰 Qaytarib berdi"}</button><button class="sec" id="qMore">${ol ? "➕ Yana oldim" : "➖ Yana berdim"}</button><button class="sec" id="qEd">✏️ Shartlar</button></div>
+    <div class="act"><button id="qPay">${ol ? "💸 To'lov qildim" : "💰 Qaytarib berdi"}</button><button class="sec" id="qMore">${ol ? "➕ Yana oldim" : "➖ Yana berdim"}</button><button class="sec" id="qEd">✏️ Shartlar</button>${!ol && q.holat === "faol" && q.qoldiq > 0 ? `<button class="sec" id="qUm">⚠️ Umidsiz</button>` : ""}${q.holat === "umidsiz" ? `<button class="sec" id="qUmX">↩️ Umidsiz emas</button>` : ""}</div>
     <h2>Harakatlar</h2><div class="box">${A.length ? A.map((a) => `<div class="it row drl" data-qa="${a.id}"><div class="mid"><div>${QT[a.tur] ? QT[a.tur][0] : esc(a.kategoriya)}</div><div class="sm">${sana(a.sana)}${a.hisob_id ? " · " + esc(hNom(a.hisob_id)) : ""}</div></div><b>${cur(a.summa, a.valyuta)}</b></div>`).join("")
       : `<div class="empty">Pul harakati yo'q (qoldiq qo'lda kiritilgan).</div>`}</div>
     <div class="act" style="margin-top:12px"><button class="sec" id="shNo">Yopish</button></div>`;
@@ -523,19 +583,21 @@ function pfQarzKarta(q) {
   $("#qPay").onclick = () => pfQarzAmalSheet(q, { tur: "qaytarish" });
   $("#qMore").onclick = () => pfQarzAmalSheet(q, { tur: "qoshimcha" });
   $("#qEd").onclick = () => pfQarzSheet(q);
+  if ($("#qUm")) $("#qUm").onclick = () => pfUmidsizSheet(q);
+  if ($("#qUmX")) $("#qUmX").onclick = () => pfDo("pf_save", { tur: "sozlama", data: { qarz: { id: q.id, holat: "faol" } } }, "↩️ Qarz yana «Menga qarzdor»da");
   $("#sheetIn").querySelectorAll("[data-qa]").forEach((b) => (b.onclick = () => { const a = A.find((x) => x.id === +b.dataset.qa); if (a) (QT[a.tur] ? pfQarzAmalSheet(q, a) : pfAmalSheet((PF.amallar || []).find((x) => x.id === a.id) || a)); }));
 }
 function pfQarzAmalSheet(q, a) {
   const ol = q.yonalish === "olingan", qayt = a.tur === "qaytarish" || a.tur === "qarz_qayt" || a.tur === "qarz_qaytdi", edit = !!a.id;
   sheet(`<h3>${qayt ? (ol ? "💸 Qarz to'lovi" : "💰 Qarz qaytdi") : (ol ? "➕ Qo'shimcha qarz" : "➖ Qo'shimcha berildi")} · ${esc(q.kontragent || "")}</h3>
-    <p>Hamyon valyutasi qarz valyutasi bilan bir xil (${q.valyuta === "USD" ? "dollar" : "so'm"}).${qayt && !edit ? " Foiz alohida: " + (ol ? "xarajat" : "daromad") + " bo'lib yoziladi." : ""}</p>
+    <p>Hamyon valyutasi qarz valyutasi bilan bir xil (${q.valyuta === "USD" ? "dollar" : "so'm"}).</p>
     ${fld("Hamyon", hisobSel("qaH", a.hisob_id, true))}
-    <div class="pfg">${fld("Asosiy qarz", `<input id="qaS" inputmode="decimal" value="${a.summa ?? (qayt && q.oylik ? q.oylik : "")}" placeholder="0">`)}${qayt && !edit ? fld("Foiz", `<input id="qaF" inputmode="decimal" placeholder="0">`) : "<span></span>"}</div>
+    <div class="pfg">${fld("Summa", `<input id="qaS" inputmode="decimal" value="${a.summa ?? (qayt && q.oylik ? q.oylik : "")}" placeholder="0">`)}<span></span></div>
     <div class="pfg">${fld("Sana", `<input id="qaD" type="date" value="${a.sana || today()}">`)}${fld("Izoh", `<input id="qaI" value="${esc(a.izoh || "")}" placeholder="ixtiyoriy">`)}</div>
     <div class="act">${delBtn("amal", a.id)}</div>`, async () => {
-    const s1 = num($("#qaS").value), f = num($("#qaF")?.value);
-    if (!(s1 > 0) && !(f > 0)) return toast("Summani yozing", true);
-    await pfDo("pf_save", { tur: "sozlama", data: { qarz_amal: { id: a.id || null, qarz_id: q.id, tur: qayt ? "qaytarish" : "qoshimcha", summa: s1 > 0 ? s1 : "", foiz: f > 0 ? f : "",
+    const s1 = num($("#qaS").value);
+    if (!(s1 > 0)) return toast("Summani yozing", true);
+    await pfDo("pf_save", { tur: "sozlama", data: { qarz_amal: { id: a.id || null, qarz_id: q.id, tur: qayt ? "qaytarish" : "qoshimcha", summa: s1,
       hisob_id: +$("#qaH").value, sana: $("#qaD").value, izoh: $("#qaI").value.trim() } } }, "✅ Saqlandi");
   });
   const sel = $("#qaH"); [...sel.options].forEach((o) => { if (o.dataset.v !== q.valyuta) o.disabled = true; });
@@ -602,7 +664,7 @@ function pfBalans() {
     <h2>⚖️ Balans · ${sana(B.sana)}</h2><div class="box"><table class="pftb"><tr><th>Aktivlar</th><th>so'm</th></tr>
     ${A.pul_turlari.map((p) => row("&nbsp;&nbsp;" + (H_TUR[p.tur]?.[0] || "") + " " + (H_TUR[p.tur]?.[1] || p.tur), p.summa, "sub")).join("")}
     ${row("Pul (hamyonlar)", A.pul)}${row("Berilgan qarzlar", A.berilgan_qarzlar)}${row("Hisoblangan, olinmagan daromad", A.hisoblangan_debitorlik)}${row("Oldindan to'langan xarajat", A.oldindan_tolangan)}
-    ${row("Jami aktivlar", A.jami, "tot")}
+    ${row("Jami aktivlar", A.jami, "tot")}${A.umidsiz_qarzlar ? row("&nbsp;&nbsp;⚠️ Umidsiz qarzlar (hisobdan chiqarilgan, jamiga kirmaydi)", A.umidsiz_qarzlar, "sub") : ""}
     <tr><th>Majburiyatlar</th><th></th></tr>
     ${row("Olingan qarzlar", M.olingan_qarzlar)}${row("Hisoblangan, to'lanmagan xarajat (kreditorlik)", M.hisoblangan_kreditorlik)}${row("Oldindan olingan daromad", M.oldindan_olingan)}
     ${row("Jami majburiyatlar", M.jami, "tot")}${row("Sof kapital", B.sof_kapital, "tot")}</table></div>
@@ -612,7 +674,7 @@ function pfPnl() {
   const P = PF.cfo.pnl, O = (P.oylar || []).slice().reverse();
   let h = `<h2>📊 P&L — hisoblash usulida</h2><div class="box"><table class="pftb"><tr><th>Oy</th><th>Daromad</th><th>Xarajat</th><th>Sof</th></tr>` +
     O.map((o) => `<tr class="drl" data-drill="oy" data-k="${o.oy}"><td>${mon(o.oy)}</td><td>${mln(o.daromad)}</td><td>${mln(o.xarajat)}${o.hisoblangan ? `<div class="sm">to'lanmagan ${mln(o.hisoblangan)}</div>` : ""}</td><td class="${o.sof < 0 ? "neg" : ""}"><b>${mln(o.sof)}</b></td></tr>`).join("") + `</table></div>
-    <p class="sm" style="margin:6px 4px">Qarz olish/qaytarish va o'tkazmalar P&L'ga kirmaydi; qarz foizi — xarajat. 🧮 Hisoblash usulidagi kategoriya har oy o'z kunida xarajat bo'ladi, to'lanmaguncha Balansda kreditorlik.</p>`;
+    <p class="sm" style="margin:6px 4px">Qarz olish/qaytarish va o'tkazmalar P&L'ga kirmaydi. 🧮 Hisoblash usulidagi kategoriya har oy o'z kunida xarajat bo'ladi, to'lanmaguncha Balansda kreditorlik.</p>`;
   const oy = String(PF.oy).slice(0, 10), K = (P.kategoriyalar || []).filter((k) => k.oylar[oy] != null);
   if (K.length) h += `<h2>Bu oy kategoriyalar</h2><div class="box"><table class="pftb"><tr><th>Kategoriya</th><th>Bu oy</th><th>12 oy</th></tr>` +
     K.map((k) => `<tr class="drl" data-drill="kat" data-k="${esc(k.kategoriya)}" data-tur="${k.tur}" data-hammasi="1"><td>${k.tur === "kirim" ? "➕" : "➖"} ${esc(k.kategoriya)}</td><td>${mln(k.oylar[oy])}</td><td>${mln(k.jami)}</td></tr>`).join("") + `</table></div>`;
@@ -668,9 +730,31 @@ function setTheme(t) { THEME = t; localStorage.setItem("pul_theme", t); document
 setTheme(THEME);
 
 // ---------- kiritish oynalari ----------
-function katList(tur) {
-  const all = [...new Set([...(PF_KAT[tur] || []), ...(PF?.kategoriyalar || [])])];
-  return `<datalist id="pfk">${all.map((k) => `<option value="${esc(k)}">`).join("")}</datalist>`;
+// Kategoriyalar turiga qarab (daromad / xarajat): standart + o'zim qo'shganlar + reja va amallarda ishlatilganlar
+const KAT_TIZIM = ["qarz", "qarz foizi", "valyuta ayirboshlash", "o'tkazma", "umidsiz qarz", "umidsiz qarz qaytdi"];
+const lcK = (x) => String(x ?? "").trim().toLowerCase();
+function katlar(tur) {
+  const m = new Map(), add = (k) => { const n = String(k || "").trim(); if (n && !m.has(lcK(n)) && !KAT_TIZIM.includes(lcK(n))) m.set(lcK(n), n); };
+  (PF_KAT[tur] || []).forEach(add);
+  (PF?.cfo?.kategoriya_usul || []).filter((k) => k.tur === tur).forEach((k) => add(k.nom));
+  (PF?.reja || []).filter((r) => r.tur === tur).forEach((r) => add(r.kategoriya));
+  (PF?.amallar || []).filter((a) => a.tur === tur).forEach((a) => add(a.kategoriya));
+  return [...m.values()];
+}
+function katBlock(tur, val) {
+  return `<div id="pfKatW">${fld("Kategoriya", `<input id="pfK" value="${esc(val || "")}" placeholder="${tur === "kirim" ? "Ish haqi" : "Oziq-ovqat"}" autocomplete="off">`)}
+    <div class="chips" style="margin:6px 0">${katlar(tur).map((k) => `<button type="button" data-kat="${esc(k)}"${lcK(k) === lcK(val) ? ' class="on"' : ""}>${esc(k)}</button>`).join("")}<button type="button" class="add" id="pfKNew">➕ Yangi kategoriya</button></div></div>`;
+}
+function katBind() {
+  const inp = $("#pfK"), mark = () => document.querySelectorAll("#pfKatW [data-kat]").forEach((b) => b.classList.toggle("on", lcK(b.dataset.kat) === lcK(inp.value)));
+  document.querySelectorAll("#pfKatW [data-kat]").forEach((b) => (b.onclick = () => { inp.value = b.dataset.kat; mark(); }));
+  $("#pfKNew").onclick = () => { inp.value = ""; inp.placeholder = "Yangi kategoriya nomini yozing"; mark(); inp.focus(); };
+  inp.oninput = mark;
+}
+// Yangi kategoriya keyin ham ro'yxatda tursin (bazada saqlanadi; usuli «darhol»)
+async function katSaqla(tur, nom) {
+  if (!nom || katlar(tur).some((k) => lcK(k) === lcK(nom)) || KAT_TIZIM.includes(lcK(nom))) return;
+  try { await api("pf_save", { tur: "sozlama", data: { kategoriya: { nom, tur, usul: "darhol" } } }); } catch { /* asosiy yozuv baribir saqlanadi */ }
 }
 // Oy tanlash: ikki ro'yxat (oy + yil) — Telegram ichidagi brauzer va eski telefonlarda ham ishlaydi (type=month emas)
 function oySel(id, v, bosh) {
@@ -722,17 +806,17 @@ function pfAmalSheet(a) {
   sheet(`<h3>${tur === "kirim" ? "➕ Daromad" : "➖ Xarajat"}</h3>
     ${hs ? fld("Hamyon", hisobSel("pfH", a.hisob_id)) : ""}
     <div class="pfg">${fld("Summa", `<input id="pfS" inputmode="decimal" value="${a.summa ?? ""}" placeholder="0">`)}<span id="pfVw">${fld("Valyuta", valSel(a.valyuta))}</span></div>
-    ${fld("Kategoriya", `<input id="pfK" list="pfk" value="${esc(a.kategoriya || "")}" placeholder="${tur === "kirim" ? "Ish haqi" : "Oziq-ovqat"}">`)}${katList(tur)}
-    <div class="chips" style="margin:6px 0">${PF_KAT[tur].slice(0, 8).map((k) => `<button data-kat="${esc(k)}">${esc(k)}</button>`).join("")}</div>
+    ${katBlock(tur, a.kategoriya)}
     <div class="pfg">${fld("Sana", `<input id="pfD" type="date" value="${a.sana || today()}">`)}${fld("Izoh", `<input id="pfI" value="${esc(a.izoh || "")}" placeholder="ixtiyoriy">`)}</div>
     ${fld("Necha oyga bo'linadi (P&L uchun)", `<select id="pfDv">${[1, 2, 3, 4, 6, 12].map((n) => `<option value="${n}"${(a.davr_oy || 1) === n ? " selected" : ""}>${n === 1 ? "1 oy — shu oyning o'zi" : n + " oyga teng bo'lib (oldindan to'lov)"}</option>`).join("")}</select>`)}
     <div class="act">${a.id ? `<button class="sec" id="pfToQ">🔁 Bu aslida qarz edi</button>` : ""}${delBtn("amal", a.id)}</div>`, async () => {
     const summa = num($("#pfS").value); if (!(summa > 0)) return toast("Summani yozing", true);
     const hid = $("#pfH")?.value ? +$("#pfH").value : null;
+    await katSaqla(tur, $("#pfK").value.trim());
     await pfDo("pf_save", { tur: "amal", data: { id: a.id || null, tur, summa, valyuta: $("#pfV").value, hisob_id: hid, kategoriya: $("#pfK").value.trim() || "Boshqa", sana: $("#pfD").value, izoh: $("#pfI").value.trim(), davr_oy: +$("#pfDv").value } });
   });
   const tq = $("#pfToQ"); if (tq) tq.onclick = () => pfAylantirSheet(a);
-  document.querySelectorAll("[data-kat]").forEach((b) => (b.onclick = () => ($("#pfK").value = b.dataset.kat)));
+  katBind();
   const hsel = $("#pfH");
   if (hsel) { const f = () => { const o = hsel.selectedOptions[0]; $("#pfVw").hidden = !!o?.dataset.v; if (o?.dataset.v) $("#pfV").value = o.dataset.v; }; hsel.onchange = f; f(); }
   pfBindDel(); setTimeout(() => !a.id && $("#pfS")?.focus(), 50);
@@ -743,7 +827,7 @@ function pfRejaSheet(r) {
     <div class="pfg">${fld("Turi", `<select id="pfT"><option value="chiqim">➖ Xarajat</option><option value="kirim"${r.tur === "kirim" ? " selected" : ""}>➕ Daromad</option></select>`)}
       ${fld("Nomi", `<input id="pfN" value="${esc(r.nom || "")}" placeholder="Kvartira ijarasi">`)}</div>
     <div class="pfg">${fld("Oyiga summa", `<input id="pfS" inputmode="decimal" value="${r.summa ?? ""}">`)}${fld("Valyuta", valSel(r.valyuta))}</div>
-    ${fld("Kategoriya", `<input id="pfK" list="pfk" value="${esc(r.kategoriya || "")}" placeholder="Uy-joy">`)}${katList(r.tur || "chiqim")}
+    <div id="pfKatBox">${katBlock(r.tur || "chiqim", r.kategoriya)}</div>
     <div class="pfg">${fld("Qaysi oydan", oySel("pfA", r.dan || PF.oy))}${fld("Qaysi oygacha", oySel("pfB", r.gacha, true))}</div>
     <p class="sm">«gacha» bo'sh — muddatsiz.</p>
     ${fld("Har oy nechanchi kuni (to'lov yoki tushum kuni)", `<input id="pfKun" inputmode="numeric" value="${r.kun ?? ""}" placeholder="masalan, 5">`)}
@@ -760,6 +844,11 @@ function pfRejaSheet(r) {
       kun: (() => { const k = parseInt($("#pfKun").value, 10); return k >= 1 && k <= 31 ? k : ""; })(), majburiy: $("#pfT").value === "chiqim" && $("#pfMaj").checked,
       obuna: $("#pfOb").checked, usul: $("#pfU").value } });
   });
+  katBind();
+  // Turi o'zgarsa — kategoriyalar ham o'sha turdagisi (daromad: Ish haqi, Bonus…; xarajat: Uy-joy, Oziq-ovqat…)
+  $("#pfT").onchange = () => { const t = $("#pfT").value, v = $("#pfK").value.trim(), ok = katlar(t).some((k) => lcK(k) === lcK(v));
+    $("#pfKatBox").innerHTML = katBlock(t, ok ? v : ""); katBind(); $("#pfMaj").closest("label").hidden = t === "kirim"; };
+  $("#pfMaj").closest("label").hidden = (r.tur || "chiqim") === "kirim";
   pfBindDel();
 }
 
@@ -1041,13 +1130,13 @@ function pfWorkbook(ex, pf) {
       ["Oldindan to'langan", N(A.oldindan_tolangan)], [{ v: "Jami aktivlar", s: 1 }, { v: A.jami, f: "SUM(B2:B5)", s: 3 }], [],
       ["Olingan qarzlar", N(M.olingan_qarzlar)], ["Hisoblangan kreditorlik", N(M.hisoblangan_kreditorlik)], ["Oldindan olingan", N(M.oldindan_olingan)],
       [{ v: "Jami majburiyatlar", s: 1 }, { v: M.jami, f: "SUM(B8:B10)", s: 3 }], [], [{ v: "Sof kapital", s: 1 }, { v: C.balans.sof_kapital, f: "B6-B11", s: 3 }]); }
-  const pl = [H(["Oy", "Daromad", "Xarajat", "shu jumladan foiz", "to'lanmagan (hisoblangan)", "Sof"])].concat((C.pnl?.oylar || []).map((o, i) =>
-    [{ v: XL.serial(o.oy), s: 5 }, N(o.daromad), N(o.xarajat), N(o.foiz), N(o.hisoblangan), { v: o.sof, f: `B${i + 2}-C${i + 2}`, s: 3 }]));
+  const pl = [H(["Oy", "Daromad", "Xarajat", "to'lanmagan (hisoblangan)", "Sof"])].concat((C.pnl?.oylar || []).map((o, i) =>
+    [{ v: XL.serial(o.oy), s: 5 }, N(o.daromad), N(o.xarajat), N(o.hisoblangan), { v: o.sof, f: `B${i + 2}-C${i + 2}`, s: 3 }]));
   const cf = [H(["Oy", "Boshida", "Operatsion", "Moliyaviy (qarz)", "Investitsion (berilgan qarz)", "Yangi hamyon", "Kurs farqi", "Oxirida"])].concat((C.pul_oqimi || []).map((o, i) =>
     [{ v: XL.serial(o.oy), s: 5 }, N(o.boshi), N(o.operatsion), N(o.moliyaviy), N(o.investitsion), N(o.boshlangich_kiritildi), N(o.kurs_va_boshqa), { v: o.oxiri, f: `SUM(B${i + 2}:G${i + 2})`, s: 3 }]));
-  const qz = [H(["Kim", "Yo'nalish", "Valyuta", "Jami", "Qaytgan", "Qoldiq", "Qoldiq (so'm)", "Oylik to'lov", "Kuni", "Muddat", "Foiz %", "To'langan foiz", "Holat"])].concat((C.qarzlar || []).map((q, i) =>
+  const qz = [H(["Kim", "Yo'nalish", "Valyuta", "Jami", "Qaytgan", "Qoldiq", "Qoldiq (so'm)", "Oylik to'lov", "Kuni", "Muddat", "Holat"])].concat((C.qarzlar || []).map((q, i) =>
     [q.kontragent, q.yonalish, q.valyuta, N(q.jami), N(q.qaytgan), { v: Number(q.qoldiq), f: `D${i + 2}-E${i + 2}`, s: 3 }, N(q.qoldiq_uzs), q.oylik ? N(q.oylik) : "", q.tolov_kun || "",
-      q.muddat ? { v: XL.serial(q.muddat), s: 2 } : "", q.foiz_yillik ?? "", N(q.foiz_tolangan), q.holat]));
+      q.muddat ? { v: XL.serial(q.muddat), s: 2 } : "", q.holat]));
   const sc = [H(["Oy", "Pessimistik", "Asosiy", "Optimistik", "Reja kirim", "Reja chiqim", "Qarz to'lovi"]), ["Hozir", N(C.ssenariy?.boshi), N(C.ssenariy?.boshi), N(C.ssenariy?.boshi)]].concat((C.ssenariy?.oylar || []).map((o) =>
     [{ v: XL.serial(o.oy), s: 5 }, N(o.pessimistik), N(o.asosiy), N(o.optimistik), N(o.kirim), N(o.chiqim), N(o.qarz_tolov)]));
   const hl = [H(["Ko'rsatkich", "Ball", "Vazn %", "Hozir", "Maqsad"])].concat((C.salomatlik?.bolaklar || []).map((p) => [p.nom, p.ball ?? "", p.vazn, p.qiymat ?? "", p.maqsad]));
@@ -1058,7 +1147,7 @@ function pfWorkbook(ex, pf) {
     { name: "Balans", rows: bs, widths: [30, 18] },
     { name: "P&L", rows: pl, widths: [12, 16, 16, 16, 20, 16] },
     { name: "Pul oqimi", rows: cf, widths: [12, 16, 16, 16, 20, 14, 13, 16] },
-    { name: "Qarzlar", rows: qz, widths: [20, 11, 8, 14, 14, 14, 16, 13, 6, 12, 8, 13, 9], filter: true },
+    { name: "Qarzlar", rows: qz, widths: [20, 11, 8, 14, 14, 14, 16, 13, 6, 12, 9], filter: true },
     { name: "Ssenariy", rows: sc, widths: [12, 16, 16, 16, 15, 15, 14] },
     { name: "Salomatlik", rows: hl, widths: [60, 8, 8, 10, 36] },
     { name: "Amallar", rows: am, widths: [12, 9, 18, 14, 8, 10, 16, 11, 30, 16, 18, 13], filter: true },
