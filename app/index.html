@@ -353,7 +353,7 @@ function render() {
   const VIEWS = { boshqaruv: [viewBoss, "Boshqaruv markazi"], bugun: [viewToday, "Bugun"], qoralama: [viewDrafts, "Qoralamalar"], yopish: [viewClose, "Oy yopish"],
     agentlar: [viewAgents, "Agentlar ofisi"], bot: [viewBot, esc(BTITLE)], tasdiq: [viewTasdiq, "Tasdiqlash markazi"], signal: [viewSignal, "Signal va ogohlantirishlar"],
     faoliyat: [viewFaoliyat, "Jonli faoliyat"], tarix: [viewTarix, "Harakatlar tarixi"], moliya: [viewMoliya, "Moliyaviy dashboard"], filial: [viewFilial, "Kompaniyalar va filiallar"],
-    ovoz: [viewOvoz, "Voice Studio"], soon: [viewSoon, (SOON[SOON_K] || SOON.kpi)[0].replace(/^\S+\s/, "")] };
+    ovoz: [viewOvoz, "Voice Studio"], qongiroq: [viewRings, "Qo'ng'iroqlar"], soon: [viewSoon, (SOON[SOON_K] || SOON.kpi)[0].replace(/^\S+\s/, "")] };
   if (!VIEWS[TAB]) TAB = "boshqaruv";
   const title = VIEWS[TAB][1];
   const head = `<div class="top"><div class="tl"><button class="hb" id="hb" aria-label="Menyu">☰</button><div><div class="brand">FI COMMAND CENTER${proj ? " · " + esc(proj.nom).toUpperCase() : ""}</div><h1>${title}</h1></div></div>
@@ -368,12 +368,13 @@ function render() {
   if (TAB === "agentlar") bindOrg(); else { clearInterval(FTIMER); cancelAnimationFrame(SWAY); }
   if (TAB === "bot") bindBot();
   if (TAB === "ovoz") bindOvoz();
+  bindRings();
 }
 
 function viewToday() {
   const o = S.office || {};
   const pend = S.pending || [], tasks = S.tasks || [];
-  let h = pushBanner() + `<div class="kpi"><div><b>${(S.drafts?.qoralamalar ?? []).length}</b><span>qoralama</span></div>
+  let h = pushBanner() + ringsBox(3) + `<div class="kpi"><div><b>${(S.drafts?.qoralamalar ?? []).length}</b><span>qoralama</span></div>
     <div><b>${pend.length}</b><span>tasdiq</span></div><div><b>${tasks.length}</b><span>vazifa</span></div>
     <div><b>${o.faol ?? 0}/${o.jami ?? 0}</b><span>agent yoqilgan</span></div></div>`;
   if (pend.length) {
@@ -586,7 +587,7 @@ function nodeSheet(id) {
 
 // ---------- Chap menyu: botdagi hamma bo'limlar ----------
 const MENU = [
-  ["Strategik boshqaruv", [["🎯", "Boshqaruv markazi", "t:boshqaruv"], ["☀️", "Bugun", "t:bugun"], ["🚨", "Signal va ogohlantirishlar", "t:signal"], ["📈", "Maqsadlar va KPI", "s:kpi"]]],
+  ["Strategik boshqaruv", [["🎯", "Boshqaruv markazi", "t:boshqaruv"], ["☀️", "Bugun", "t:bugun"], ["📞", "Kiruvchi qo'ng'iroqlar", "t:qongiroq"], ["🚨", "Signal va ogohlantirishlar", "t:signal"], ["📈", "Maqsadlar va KPI", "s:kpi"]]],
   ["AI agentlar", [["🏛", "Agentlar ofisi · tuzilma", "t:agentlar"], ["⚡", "Jonli faoliyat", "t:faoliyat"], ["💬", "Agent bilan suhbat", "nav:call"],
     ["📞", "Agentga qo'ng'iroq", "x:rail"], ["📚", "Bilimlar va o'rgatish", "nav:teach"], ["🗺", "Biznes xaritasi va savollar", "nav:map"], ["👥", "Jamoa holati", "nav:team"]]],
   ["Moliyaviy nazorat", [["💹", "Moliyaviy dashboard", "t:moliya"], ["💸", "Cash Flow va budjet", "s:cash"], ["📕", "Oy yopish", "t:yopish"],
@@ -738,7 +739,7 @@ function bind() {
     $("#sheet").hidden = false;
     $("#shX").onclick = () => ($("#sheet").hidden = true);
     document.querySelectorAll("[data-rv]").forEach((x) => (x.onclick = async () => { await api("logout", { id: +x.dataset.rv }).catch(() => {}); $("#sheet").hidden = true; toast("Uzildi"); load(true); }));
-    $("#out").onclick = async () => { await api("logout").catch(() => {}); localStorage.removeItem("fi_token"); TOKEN = ""; $("#sheet").hidden = true; showLogin(); };
+    $("#out").onclick = async () => { await api("logout").catch(() => {}); localStorage.removeItem("fi_token"); TOKEN = ""; tokenToSW(); $("#sheet").hidden = true; showLogin(); };
   };
 }
 
@@ -833,8 +834,11 @@ function pushSheet() {
 }
 if (PUSH_OK) navigator.serviceWorker.addEventListener("message", (ev) => {
   const d = ev.data || {};
+  if (d.push && d.push.call && TOKEN) { incomingShow(d.push); return; }
   if (d.push) { toast("🔔 " + String(d.push.title || "Yangi xabar").slice(0, 80)); load(true); }
   if (d.open && TOKEN) goTab(d.open);
+  if (d.ring && d.call && TOKEN) incomingShow(d);
+  if (d.answer && TOKEN) answerRing(Number(d.answer));
 });
 
 // ---------- 📞 O'ng panel: agent tanlab qo'ng'iroq (ovoz → agent → ovoz) ----------
@@ -932,6 +936,7 @@ function callDraw() {
     <div class="ctl2">
       <button id="cStop" ${c.phase === "speak" ? "" : "disabled"} aria-label="To'xtatish">⏹</button>
       <button id="cRe" ${c.lastA && !busy ? "" : "disabled"} aria-label="Qayta eshitish">🔁</button>
+      ${c.ring ? `<button id="cRd" aria-label="O'qidim" title="O'qidim">✅</button>` : ""}
       <label class="vol">🔉<input type="range" id="cVol" min="0" max="1" step="0.05" value="${VP.vol}" aria-label="Ovoz balandligi"></label>
     </div>
     <div class="ctl">
@@ -943,6 +948,7 @@ function callDraw() {
   $("#cEnd").onclick = callClose;
   $("#cStop").onclick = callStop;
   $("#cRe").onclick = callReplay;
+  if ($("#cRd")) $("#cRd").onclick = async () => { const id = c.ring; callClose(); await ringRead(id); render(); };
   $("#cVol").oninput = (e) => vVol(Number(e.target.value));
   $("#cSp").onclick = () => { c.speak = !c.speak; localStorage.setItem("fi_speak", c.speak ? "1" : "0"); if (!c.speak) { vStop(); if (c.phase === "speak") c.phase = "idle"; } callDraw(); };
   $("#cLng").onclick = () => { const i = LANGS.findIndex((l) => l[0] === c.lang); c.lang = LANGS[(i + 1) % LANGS.length][0]; localStorage.setItem("fi_lang", c.lang); callDraw(); };
@@ -1162,6 +1168,116 @@ async function tone(seq) {
   } catch { /* ovozsiz */ }
 }
 
+
+// ---------- 📞 Kiruvchi qo'ng'iroq: AI o'zi qo'ng'iroq qiladi (sql/066, fi-ring) ----------
+// 💡 Tavsiyalar endi Telegram guruhiga emas, shu yerga keladi: telefon jiringlaydi (bildirishnoma, mavzu izohi bilan),
+// «📞 Javob berish» — agent o'z ovozida qisqacha aytib beradi, to'liq matn ekranda; «✅ O'qidim» — ro'yxatdan o'chadi.
+const RINGF = "https://bxymbjigkvdeenqqgxot.supabase.co/functions/v1/fi-ring";
+let RINGS = [], INC = null;
+const RNAME = { miya: "Claude", timur: "Timur", ustoz: "Ustoz", kamila: "Kamila", nozima: "Nozima", odil: "Odil", amin: "Amin",
+  hakim: "Hakim", sardor: "Sardor", malika: "Malika", doniyor: "Doniyor" };
+async function rapi(op, body = {}) {
+  const r = await fetch(RINGF, { method: "POST", headers: { "content-type": "application/json" }, cache: "no-store",
+    body: JSON.stringify({ op, token: TOKEN, ...body }) });
+  let j = {};
+  try { j = await r.json(); } catch { throw new Error("Qo'ng'iroq serveri javob bermadi"); }
+  if (j.relogin) { TOKEN = ""; localStorage.removeItem("fi_token"); showLogin("Ulanish eskirgan yoki uzilgan."); throw new Error("kirish"); }
+  if (!j.ok) throw new Error(j.error || "Xato");
+  return j;
+}
+// Bildirishnomadagi «⏰ Keyinroq» ilovani ochmasdan ishlashi uchun token xizmat ishchisiga ham beriladi (faqat shu qurilmada)
+function tokenToSW() {
+  if (!("caches" in window)) return;
+  caches.open("fi-meta").then((c) => (TOKEN ? c.put("token", new Response(TOKEN)) : c.delete("token"))).catch(() => {});
+}
+async function loadRings() { try { RINGS = (await rapi("rings")).rings || []; } catch { /* qo'ng'iroq bo'limi ixtiyoriy */ } }
+// Ovozda: qisqacha (sarlavha + birinchi 3 band), to'liq matn ekranda
+function ringSpeech(g) {
+  const L = String(g.matn || "").split("\n").map((x) => x.replace(/\*\*/g, "").trim()).filter(Boolean);
+  const head = (L[0] || "").replace(/^\S*\s*Tavsiyalar\s*·?\s*/i, "").trim();
+  const items = L.filter((x) => /^\d+\.\s/.test(x)).slice(0, 3).map((x) => x.replace(/^\d+\.\s*/, "").replace(/«[^»]*»/g, "").slice(0, 170));
+  const ord = ["Birinchi", "Ikkinchi", "Uchinchi"];
+  return [`Assalomu alaykum, Feruzbek aka. Kunlik tavsiyalar tayyor${head ? ": " + head : ""}.`,
+    ...items.map((x, i) => `${ord[i]}: ${x}`), "Batafsili ekranda. Savolingiz bo'lsa, mikrofonni bosing."].join(" ").slice(0, 900);
+}
+// Ilova ochiq turganda kelgan qo'ng'iroq: to'liq ekran, jiringlash ohangi, Javob / Keyinroq
+function incomingShow(d) {
+  if (CALL || INC) return;
+  INC = { id: Number(d.ring), agent: d.agent || "miya", mavzu: String(d.body || "").replace(/^Mavzu:\s*/, ""), t0: Date.now() };
+  const who = RNAME[INC.agent] || "Agent", el = $("#call");
+  el.hidden = false; el.className = "ring"; document.body.style.overflow = "hidden";
+  el.innerHTML = `<div class="who" style="margin-top:12vh"><div class="big">${INC.agent === "miya" ? "✦" : esc(who[0])}</div><b>${esc(who)}</b>
+      <span>qo'ng'iroq qilyapti…</span></div>
+    <div class="cnote" style="margin-top:18px">📋 ${esc(INC.mavzu)}</div>
+    <div style="flex:1"></div>
+    <div class="ctl"><div><button class="rb end" id="iNo" aria-label="Keyinroq">⏰</button><div class="lb">keyinroq</div></div>
+      <div><button class="rb mic" id="iYes" aria-label="Javob berish">📞</button><div class="lb">javob berish</div></div></div>`;
+  const id = INC.id;
+  const ring = async () => {
+    for (let i = 0; i < 15 && INC && INC.id === id; i++) {
+      if (navigator.vibrate) navigator.vibrate([600, 300, 600]);
+      await tone([[523, .35], [659, .35], [0, .15], [523, .35], [659, .35]]);
+      await sleep(1600);
+    }
+    if (INC && INC.id === id) incomingEnd("keyin");
+  };
+  ring();
+  $("#iYes").onclick = () => { vUnlock(); const g = INC; INC = null; answerRing(g.id); };
+  $("#iNo").onclick = () => incomingEnd("keyin");
+}
+function incomingEnd(holat) {
+  if (!INC) return;
+  const id = INC.id; INC = null;
+  if (navigator.vibrate) navigator.vibrate(0);
+  $("#call").hidden = true; $("#call").className = ""; document.body.style.overflow = "";
+  rapi("ring_set", { id, holat }).then(() => loadRings().then(render)).catch(() => {});
+  toast(holat === "keyin" ? "⏰ Keyinroq — «☀️ Bugun» dagi «📞 Qo'ng'iroqlar» da turadi" : "");
+}
+async function answerRing(id) {
+  if (!id) return;
+  try {
+    rapi("ring_set", { id, holat: "javob" }).catch(() => {});
+    const g = ((await rapi("rings", { id })).rings || [])[0];
+    if (!g) { toast("Qo'ng'iroq topilmadi", true); return; }
+    callIncoming(g);
+  } catch (e) { if (e.message !== "kirish") toast(e.message, true); }
+}
+function callIncoming(g) {
+  if (CALL) callClose();
+  const who = RNAME[g.agent] || "Agent";
+  const a = railAgents().find((x) => x.id === g.agent) || { id: g.agent, short: who, role: "Kunlik tavsiyalar" };
+  vUnlock();
+  CALL = { agent: g.agent, a: { ...a, role: g.loyiha ? `Tavsiyalar · ${g.loyiha}` : "Kunlik tavsiyalar" }, log: [{ a: true, t: g.matn }], phase: "speak",
+           id: 0, t0: Date.now(), rec: null, speak: true, lang: localStorage.getItem("fi_lang") || "uz-UZ", timer: 0, wait0: 0, note: "",
+           lastA: ringSpeech(g), ring: g.id };
+  $("#call").hidden = false; document.body.style.overflow = "hidden";
+  callDraw(); waveLoop();
+  CALL.timer = setInterval(callTick, 1000);
+  const c = CALL;
+  say(c.lastA).then(() => { if (CALL === c && c.phase === "speak") { c.phase = "idle"; callDraw(); } });
+}
+async function ringRead(id) {
+  try { await rapi("ring_set", { id, holat: "oqildi" }); RINGS = RINGS.filter((r) => r.id !== id); toast("✅ O'qildi"); }
+  catch (e) { toast(e.message, true); }
+}
+const RHOL = { jiringlamoqda: "📞 jiringlamoqda", javob: "✅ javob berilgan", keyin: "⏰ keyinroq", otkazib: "📵 o'tkazib yuborilgan", tunda: "🌙 tungi" };
+function ringsBox(limit = 99) {
+  if (!RINGS.length) return "";
+  return `<h2>📞 Qo'ng'iroqlar</h2><div class="box">` + RINGS.slice(0, limit).map((g) => {
+    const [first, ...rest] = String(g.matn).split("\n");
+    return `<div class="it"><div class="row"><div class="mid"><div class="nm">${esc(RNAME[g.agent] || "Agent")} · ${esc(RHOL[g.holat] || g.holat)}</div>
+      <div class="sm">${when(g.vaqt)}${g.loyiha ? " · " + esc(g.loyiha) : ""}</div></div></div>
+      <div class="txt"><b>${rich(first)}</b><details><summary class="sm" style="cursor:pointer;margin-top:4px">To'liq matn</summary>${rich(rest.join("\n").trim())}</details></div>
+      <div class="act"><button data-rplay="${g.id}">📞 Eshitish</button><button class="sec" data-rread="${g.id}">✅ O'qidim</button></div></div>`;
+  }).join("") + `</div>`;
+}
+function viewRings() {
+  return ringsBox() || `<div class="box"><div class="empty">O'qilmagan qo'ng'iroq yo'q. ✅<br><span class="sm">Kunlik tavsiyalar tayyor bo'lganda Claude shu ilovaga qo'ng'iroq qiladi (23:00–07:00 da jiringlamaydi).</span></div></div>`;
+}
+function bindRings() {
+  document.querySelectorAll("[data-rplay]").forEach((b) => (b.onclick = () => { vUnlock(); const g = RINGS.find((r) => r.id === Number(b.dataset.rplay)); if (g) callIncoming(g); }));
+  document.querySelectorAll("[data-rread]").forEach((b) => (b.onclick = async () => { b.disabled = true; await ringRead(Number(b.dataset.rread)); render(); }));
+}
 
 // ---------- 🎙 Voice Studio (Sozlamalar): har agentning ovozi — bepul Edge TTS, jins qulfi ----------
 let VS = null;
@@ -1484,11 +1600,12 @@ async function load(force = false) {
   if (busy && !force) return;
   busy = true;
   try {
-    const [st, fd, ds] = await Promise.all([api("state"), api("feed"), api("dash").catch(() => null)]);
+    const [st, fd, ds] = await Promise.all([api("state"), api("feed"), api("dash").catch(() => null), loadRings()]);
     S = st; FEED = fd.feed || []; DASH = ds;
     (S.callable || []).forEach((a) => (AGN[a.id] = a.nom));
     (S.office?.agentlar || []).forEach((a) => (AGN[a.agent] = a.nom));
-    $("#nav").hidden = false;
+    $("#nav").hidden = false; tokenToSW();
+    if (PEND_RING) { const id = PEND_RING; PEND_RING = 0; setTimeout(() => answerRing(id), 300); }
     if (!PUSH_SYNCED && pushIsOn()) { PUSH_SYNCED = true; pushSub(false).catch(() => {}); }
     if (!$("#sheet").hidden && document.activeElement?.tagName === "TEXTAREA") return;   // yozayotganda ekranni qayta chizmaymiz
     render();
@@ -1508,7 +1625,9 @@ document.addEventListener("visibilitychange", () => { if (TOKEN && document.visi
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 
 const qt = new URLSearchParams(location.search).get("t");
-if (qt && ["boshqaruv", "tasdiq", "bugun", "qoralama", "yopish", "agentlar"].includes(qt)) { TAB = qt; history.replaceState(null, "", location.pathname); }
+let PEND_RING = Number(new URLSearchParams(location.search).get("ring")) || 0;
+if (PEND_RING) history.replaceState(null, "", location.pathname);
+if (qt && ["boshqaruv", "tasdiq", "bugun", "qoralama", "yopish", "agentlar", "qongiroq"].includes(qt)) { TAB = qt; history.replaceState(null, "", location.pathname); }
 const k = (location.hash.match(/k=([0-9a-z]+)/i) || [])[1];
 if (k) { history.replaceState(null, "", location.pathname); login(k); } else start();
 </script>
