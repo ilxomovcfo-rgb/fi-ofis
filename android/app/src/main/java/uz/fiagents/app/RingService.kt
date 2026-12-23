@@ -38,7 +38,7 @@ class RingService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val open = PendingIntent.getActivity(
-            this, 0, Intent(this, MainActivity::class.java),
+            this, 0, Intent(this, MainActivity::class.java).putExtra(MainActivity.EXTRA_SETTINGS, true),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val n = Notification.Builder(this, Calls.CH_SVC)
@@ -48,6 +48,7 @@ class RingService : Service() {
             .setContentText("Qo'ng'iroqlarni kutyapti")
             .setOngoing(true)
             .setContentIntent(open)
+            .setShowWhen(false)
             .build()
         if (Build.VERSION.SDK_INT >= 34) {
             startForeground(Calls.NID_SVC, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
@@ -87,6 +88,7 @@ class RingService : Service() {
         ex.execute {
             try {
                 val arr = Api.rings(tok)
+                Store.setStatus(this, true)
                 h.post { handle(arr) }
             } catch (e: Api.Relogin) {
                 Store.setToken(this, null)
@@ -95,7 +97,7 @@ class RingService : Service() {
                     stopSelf()
                 }
             } catch (e: Exception) {
-                // tarmoq yo'q — keyingi safar yana urinadi
+                Store.setStatus(this, false, e.message)   // tarmoq yo'q — keyingi safar yana urinadi
             } finally {
                 busy = false
             }

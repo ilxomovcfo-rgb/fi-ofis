@@ -282,6 +282,11 @@ function rich(s) {
 }
 
 let TOKEN = localStorage.getItem("fi_token") || "";
+// Android APK (FI Agents) tokenni manzilning «#apk=…» qismida beradi — qayta kirish shart emas.
+// Fragment serverga yuborilmaydi; saqlangach manzildan darhol o'chiriladi.
+(() => { const m = location.hash.match(/(?:^#|&)apk=([^&]+)/); if (!m) return;
+  try { if (!TOKEN) { TOKEN = decodeURIComponent(m[1]); localStorage.setItem("fi_token", TOKEN); } } catch (e) {}
+  history.replaceState(null, "", location.pathname + location.search); })();
 let S = null, TAB = localStorage.getItem("fi_tab") || "boshqaruv", FEED = [], FEED_N = 8, busy = false;
 
 async function api(op, body = {}) {

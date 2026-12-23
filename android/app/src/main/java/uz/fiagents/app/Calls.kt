@@ -10,7 +10,6 @@ import android.content.Intent
 import android.media.AudioAttributes
 import android.media.Ringtone
 import android.media.RingtoneManager
-import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -66,15 +65,6 @@ object Calls {
     }
 
     private fun flags() = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-
-    fun appIntent(ring: Long = 0, tab: String? = null): Intent {
-        val url = when {
-            ring > 0 -> Api.APP_URL + "?ring=" + ring
-            tab != null -> Api.APP_URL + "?t=" + tab
-            else -> Api.APP_URL
-        }
-        return Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    }
 
     fun start(ctx: Context, r: Ring) {
         val app = ctx.applicationContext
@@ -196,7 +186,12 @@ object Calls {
         if (ringing?.id != r.id) return
         stop(ctx)
         if (r.id <= 0) return
-        val pi = PendingIntent.getActivity(ctx, nid(r.id) + 600_000, appIntent(tab = "qongiroq"), flags())
+        val pi = PendingIntent.getActivity(
+            ctx, nid(r.id) + 600_000,
+            Intent(ctx, MainActivity::class.java).putExtra(MainActivity.EXTRA_TAB, "qongiroq")
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            flags()
+        )
         val n = Notification.Builder(ctx, CH_MISS)
             .setSmallIcon(R.drawable.ic_stat_call)
             .setColor(0xFFD4AF37.toInt())

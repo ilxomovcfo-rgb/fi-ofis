@@ -123,9 +123,7 @@ class IncomingActivity : Activity() {
     }
 
     private fun openApp(id: Long) {
-        try {
-            startActivity(Calls.appIntent(ring = if (id > 0) id else 0))
-        } catch (e: Exception) { }
+        Web.open(this, ring = if (id > 0) id else 0)
         finish()
     }
 }

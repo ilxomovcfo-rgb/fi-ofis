@@ -53,6 +53,17 @@ object Store {
         }
     }
 
+    /** Xizmatning oxirgi aloqasi (holat ekranida ko'rsatiladi). */
+    fun setStatus(ctx: Context, ok: Boolean, err: String? = null) {
+        val e = prefs(ctx).edit()
+        if (ok) e.putLong("lastOk", System.currentTimeMillis()).remove("lastErr")
+        else e.putString("lastErr", err ?: "aloqa yo'q").putLong("lastErrAt", System.currentTimeMillis())
+        e.apply()
+    }
+
+    fun lastOk(ctx: Context): Long = prefs(ctx).getLong("lastOk", 0)
+    fun lastErr(ctx: Context): String? = prefs(ctx).getString("lastErr", null)
+
     /** Bir qo'ng'iroqni ikki marta jiringlatmaslik uchun ko'rilgan ID lar (oxirgi 60 tasi). */
     fun seen(ctx: Context, id: Long): Boolean = prefs(ctx).getString("seen", "")!!.split(",").contains(id.toString())
 

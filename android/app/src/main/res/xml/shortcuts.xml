@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutId="calls"
+        android:shortcutLongLabel="@string/sc_calls_long"
+        android:shortcutShortLabel="@string/sc_calls">
+        <intent
+            android:action="uz.fiagents.app.CALLS"
+            android:targetClass="uz.fiagents.app.MainActivity"
+            android:targetPackage="uz.fiagents.app" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutId="settings"
+        android:shortcutLongLabel="@string/sc_settings_long"
+        android:shortcutShortLabel="@string/sc_settings">
+        <intent
+            android:action="uz.fiagents.app.SETTINGS"
+            android:targetClass="uz.fiagents.app.MainActivity"
+            android:targetPackage="uz.fiagents.app" />
+    </shortcut>
+</shortcuts>

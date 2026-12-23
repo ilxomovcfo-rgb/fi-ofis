@@ -49,3 +49,8 @@ android {
         abortOnError = false
     }
 }
+
+dependencies {
+    // Faqat bitta kichik kutubxona: FI ilovasini Chrome Custom Tab'da ochish
+    implementation("androidx.browser:browser:1.8.0")
+}

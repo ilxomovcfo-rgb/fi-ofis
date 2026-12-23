@@ -30,31 +30,35 @@ jobs:
         with:
           gradle-version: "8.9"
 
-      # Imzo kaliti: repoga va logga chiqmaydi. Secret bo'lsa — o'sha (yangilanishlar ustiga o'rnatiladi),
-      # bo'lmasa — shu qurish uchun yangi kalit (keyingi versiyani o'rnatishdan oldin eskisini o'chirish kerak bo'ladi).
+      # Imzo kaliti repoga ham, logga ham chiqmaydi.
+      # 1) ANDROID_SIGN_SEED (rahbar o'zi o'ylab topgan uzun maxfiy so'z) — kalit har safar bir xil chiqadi,
+      #    yangi versiyalar eskisining ustiga o'rnatiladi;
+      # 2) bo'lmasa — shu qurish uchun bir martalik kalit (keyingi versiyadan oldin eskisini o'chirish kerak).
       - name: Imzo kaliti
         env:
-          KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
-          KS_PASS_SECRET: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          SEED: ${{ secrets.ANDROID_SIGN_SEED }}
         run: |
-          if [ -n "$KS_B64" ] && [ -n "$KS_PASS_SECRET" ]; then
-            echo "$KS_B64" | base64 -d > android/release.jks
-            echo "::add-mask::$KS_PASS_SECRET"
-            echo "KS_PASS=$KS_PASS_SECRET" >> "$GITHUB_ENV"
-            echo "KS_NOTE=Doimiy kalit (Secret)" >> "$GITHUB_ENV"
+          if [ -n "$SEED" ]; then
+            pip install --quiet cryptography
+            P=$(python3 android/tools/keystore.py android/release.jks)
+            echo "::add-mask::$P"
+            echo "KS_PASS=$P" >> "$GITHUB_ENV"
+            echo "KS_NOTE=doimiy kalit — yangilanishlar ustiga o'rnatiladi" >> "$GITHUB_ENV"
           else
             P=$(openssl rand -hex 16)
             echo "::add-mask::$P"
             keytool -genkeypair -keystore android/release.jks -storetype PKCS12 -alias fi -keyalg RSA -keysize 2048 \
               -validity 10000 -storepass "$P" -keypass "$P" -dname "CN=FI Agents, O=FI, C=UZ" >/dev/null 2>&1
             echo "KS_PASS=$P" >> "$GITHUB_ENV"
-            echo "KS_NOTE=Bir martalik kalit: yangi versiyadan oldin eskisini o'chiring" >> "$GITHUB_ENV"
+            echo "KS_NOTE=bir martalik kalit — yangi versiyadan oldin eskisini o'chiring" >> "$GITHUB_ENV"
           fi
 
       - name: APK qurish
         run: gradle -p android assembleRelease -PvCode=${{ github.run_number }} --no-daemon --stacktrace
 
+      # Release faqat main'dan; boshqa branch'da faqat qurilishi tekshiriladi.
       - name: Release
+        if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -64,5 +68,5 @@ jobs:
           gh release create "apk-${{ github.run_number }}" FI-Agents.apk \
             --target "${{ github.sha }}" \
             --title "FI Agents APK 1.0.${{ github.run_number }}" \
-            --notes "Android ilova: Claude qo'ng'iroq qilganda telefon jiringlaydi. Imzo: $KS_NOTE. SHA-256: $SHA" \
+            --notes "FI Agents Android ilovasi: Claude qo'ng'iroq qilganda telefon jiringlaydi. Imzo: $KS_NOTE. SHA-256: $SHA" \
             --latest
