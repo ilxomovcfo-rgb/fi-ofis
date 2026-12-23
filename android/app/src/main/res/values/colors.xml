@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- docs/brend.md ranglari -->
+    <color name="fi_bg">#FF0B0F1A</color>
+    <color name="fi_gold">#FFD4AF37</color>
+    <color name="fi_text">#FFF7F5EF</color>
+</resources>
