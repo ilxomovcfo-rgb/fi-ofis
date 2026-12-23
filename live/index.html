@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0B0F1A">
+<title>FI Live · Ovozli ofis</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--navy:#0B0F1A;--navy2:#121829;--navy3:#1A2238;--gold:#D4AF37;--gold2:#F1D77A;--ivory:#F7F5EF;--steel:#6B7280;--blue:#3B82F6;--red:#EF4444;--green:#22C55E}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--navy);color:var(--ivory);font:15px/1.45 -apple-system,Segoe UI,Roboto,Inter,sans-serif;min-height:100%}
+body{display:flex;flex-direction:column;min-height:100vh;padding-bottom:env(safe-area-inset-bottom)}
+header{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid #ffffff12}
+.logo{font-weight:800;letter-spacing:.5px;color:var(--gold)}
+.chip{font-size:11.5px;padding:3px 8px;border-radius:99px;border:1px solid #ffffff22;color:#d9d6cc;white-space:nowrap}
+.chip.test{border-color:#D4AF3788;color:var(--gold2)}
+.chip.live{border-color:#22C55E88;color:#86efac}
+.chip.real{border-color:#EF444488;color:#fca5a5}
+.sp{flex:1}
+main{flex:1;display:flex;flex-direction:column;align-items:center;padding:14px;gap:12px;max-width:720px;width:100%;margin:0 auto}
+.agent{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:6px}
+.av{position:relative;width:132px;height:132px;display:grid;place-items:center}
+.av .core{width:96px;height:96px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#2a3557,#0f1526 70%);border:2px solid var(--gold);display:grid;place-items:center;font-size:38px;font-weight:700;color:var(--gold2);z-index:2}
+.av .ring{position:absolute;inset:0;border-radius:50%;border:2px solid #D4AF3755;opacity:0;transform:scale(.75)}
+.av.on .ring{animation:pulse 2.2s infinite}.av.on .ring:nth-child(2){animation-delay:.7s}.av.on .ring:nth-child(3){animation-delay:1.4s}
+.av.talk .ring{border-color:#F1D77A;animation-duration:1.1s}
+@keyframes pulse{0%{opacity:.8;transform:scale(.75)}100%{opacity:0;transform:scale(1.25)}}
+.aname{font-weight:700;font-size:18px}.arole{color:var(--steel);font-size:13px}
+.status{font-weight:600;color:var(--gold2);min-height:22px;text-align:center}
+canvas#wave{width:100%;max-width:520px;height:64px}
+.ctrls{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap}
+.btn{border:0;border-radius:99px;padding:11px 16px;font-weight:600;font-size:14px;background:var(--navy3);color:var(--ivory);cursor:pointer;display:flex;gap:6px;align-items:center}
+.btn:disabled{opacity:.4}
+.btn.big{width:72px;height:72px;padding:0;justify-content:center;font-size:30px;background:var(--gold);color:var(--navy)}
+.btn.big.on{background:var(--red);color:#fff}
+.btn.red{background:#3b1820;color:#fca5a5}
+.meta{display:flex;gap:14px;color:var(--steel);font-size:12.5px;flex-wrap:wrap;justify-content:center}
+.meta b{color:var(--ivory);font-weight:600}
+.panel{width:100%;background:var(--navy2);border:1px solid #ffffff10;border-radius:14px;padding:10px 12px}
+.panel h4{margin:0 0 6px;font-size:12px;letter-spacing:.6px;color:var(--steel);text-transform:uppercase;display:flex;justify-content:space-between}
+#tr{max-height:34vh;overflow:auto;display:flex;flex-direction:column;gap:7px}
+.m{padding:8px 10px;border-radius:12px;max-width:88%;white-space:pre-wrap;word-wrap:break-word}
+.m.u{align-self:flex-end;background:#1d2a4a}.m.a{align-self:flex-start;background:#20283d;border:1px solid #D4AF3733}
+.m.s{align-self:center;background:transparent;color:var(--steel);font-size:12.5px;text-align:center}
+.m .w{display:block;color:#fbbf24;font-size:12px;margin-top:4px}
+.inp{display:flex;gap:8px;width:100%}
+.inp input{flex:1;background:var(--navy2);border:1px solid #ffffff1f;border-radius:12px;padding:11px 12px;color:var(--ivory);font-size:15px;outline:none}
+.inp input:focus{border-color:#D4AF3788}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:5px 6px;border-bottom:1px solid #ffffff0d;text-align:left}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+th{color:var(--steel);font-weight:600}
+.task{border:1px solid #D4AF3766;border-radius:12px;padding:10px;margin-top:6px}
+.task .row{display:flex;gap:8px;margin-top:8px}
+.hint{color:var(--steel);font-size:12.5px;text-align:center}
+.err{color:#fca5a5}
+.hide{display:none!important}
+#gate{position:fixed;inset:0;background:var(--navy);display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;z-index:9}
+</style>
+</head>
+<body>
+<div id="gate" class="hide"><div><div class="logo" style="font-size:22px">FI OS · Live</div><p id="gateMsg">Bu sahifa faqat Telegram'dagi «🎙 Agent bilan suhbat» tugmasi yoki FI ilovasi orqali ochiladi.</p></div></div>
+<header>
+  <span class="logo">FI OS</span>
+  <span class="chip" id="cProj">HAABR</span>
+  <span class="chip test" id="cData">SINTETIK</span>
+  <span class="sp"></span>
+  <span class="chip test" id="cMode">…</span>
+</header>
+<main>
+  <div class="agent">
+    <div class="av" id="av"><div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="core" id="avL">N</div></div>
+    <div class="aname" id="aName">Nozima</div>
+    <div class="arole" id="aRole">FI Plan · reja va tahlil</div>
+  </div>
+  <div class="status" id="st">Ulanmoqda…</div>
+  <canvas id="wave" width="1040" height="128"></canvas>
+  <div class="ctrls">
+    <button class="btn" id="bMute" disabled title="Mikrofonni o'chirish">🔇 Ovozsiz</button>
+    <button class="btn big" id="bMic" disabled title="Suhbatni boshlash">🎙</button>
+    <button class="btn" id="bStop" disabled title="Javobni to'xtatish">⏹ To'xtat</button>
+  </div>
+  <div class="meta">
+    <span>⏱ <b id="mDur">00:00</b></span>
+    <span>⚡ Kechikish <b id="mLat">—</b></span>
+    <span>📊 <b id="mUse">0</b></span>
+    <span>💵 <b id="mCost">$0</b></span>
+  </div>
+  <div class="hint" id="hint">Mikrofon faqat 🎙 tugmasini bossangiz yoqiladi. Gapirayotganda gapini bo'lishingiz mumkin.</div>
+  <div class="inp"><input id="tx" placeholder="Yoki yozing: «noyabr tushumi qancha?»" enterkeyhint="send"><button class="btn" id="bSend">➤</button></div>
+  <div class="panel"><h4><span>Suhbat</span><span id="trN"></span></h4><div id="tr"></div></div>
+  <div class="panel hide" id="pData"><h4><span id="dTitle">Ma'lumot</span><span>SQL · faqat o'qish</span></h4><div id="dBody"></div></div>
+  <div class="panel hide" id="pTasks"><h4><span>Topshiriqlar (qurilmada)</span><span id="tN"></span></h4><div id="tBody"></div></div>
+  <button class="btn red" id="bEnd">✕ Suhbatni tugatish</button>
+</main>
+<script>
+"use strict";
+const FN = "https://bxymbjigkvdeenqqgxot.supabase.co/functions/v1/fi-live";
+const TG = window.Telegram && Telegram.WebApp;
+const Q = new URLSearchParams(location.search);
+const AGENT = Q.get("agent") || "nozima", REPORT = Q.get("report") || "haabr-reja-2026-11";
+const $ = (id) => document.getElementById(id);
+const S = { mode: null, sess: null, ws: null, micOn: false, muted: false, t0: 0, ctx: {}, draft: null, toolNums: [], usage: 0,
+  speaking: false, lastSpeechEnd: 0, firstAudioAt: 0, awaitingReply: false, project: "loyiha-1" };
+const CTXKEY = () => `fi_live_ctx_${S.project}`, TASKKEY = () => `fi_live_tasks_${S.project}`;
+try { S.ctx = JSON.parse(localStorage.getItem("fi_live_ctx_loyiha-1") || "{}"); } catch { S.ctx = {}; }
+
+if (TG) { try { TG.ready(); TG.expand(); TG.setHeaderColor && TG.setHeaderColor("#0B0F1A"); TG.setBackgroundColor && TG.setBackgroundColor("#0B0F1A"); } catch {} }
+const auth = () => ({ initData: (TG && TG.initData) || "", token: (() => { try { return localStorage.getItem("fi_token") || ""; } catch { return ""; } })() });
+async function api(op, body = {}) {
+  const r = await fetch(FN, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ op, agent: AGENT, ...auth(), ...body }) });
+  const j = await r.json().catch(() => ({ ok: false, error: "Server javobi noto'g'ri" }));
+  if (r.status === 401) { $("gate").classList.remove("hide"); }
+  if (!j.ok) throw new Error(j.error || "Xato");
+  return j;
+}
+
+// ── UI yordamchilari ──
+const fmt = (x) => (typeof x === "number" ? (Math.abs(x) >= 100 ? Math.round(x).toLocaleString("ru-RU").replace(/\u00a0/g, " ") : String(x)) : x ?? "—");
+function status(s, talk) { $("st").textContent = s; $("av").classList.toggle("on", !!S.micOn || !!talk); $("av").classList.toggle("talk", !!talk); }
+function add(kind, text, warn) {
+  const d = document.createElement("div"); d.className = "m " + kind; d.textContent = text;
+  if (warn) { const w = document.createElement("span"); w.className = "w"; w.textContent = warn; d.appendChild(w); }
+  $("tr").appendChild(d); $("tr").scrollTop = 1e9; $("trN").textContent = $("tr").children.length; return d;
+}
+let liveU = null, liveA = null;
+function liveText(kind, t) {
+  if (kind === "u") { if (!liveU) liveU = add("u", ""); liveU.firstChild ? (liveU.firstChild.nodeValue += t) : (liveU.textContent += t); }
+  else { if (!liveA) liveA = add("a", ""); liveA.firstChild ? (liveA.firstChild.nodeValue += t) : (liveA.textContent += t); }
+  $("tr").scrollTop = 1e9;
+}
+function closeTurn() {
+  if (liveA) { const w = checkNumbers(liveA.textContent); if (w) { const s = document.createElement("span"); s.className = "w"; s.textContent = w; liveA.appendChild(s); } }
+  liveU = null; liveA = null;
+}
+setInterval(() => { if (S.t0) { const s = Math.floor((Date.now() - S.t0) / 1000); $("mDur").textContent = `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; } }, 500);
+
+// Raqam nazorati: AI aytgan raqam asbob natijasida bo'lmasa — ogohlantirish (AI raqam o'ylab topmasin)
+function collectNums(o) { if (o == null) return; if (typeof o === "number") S.toolNums.push(o); else if (typeof o === "string") { const m = o.match(/-?\d[\d\s]*[.,]?\d*/g); m && m.forEach((x) => { const v = parseFloat(x.replace(/\s/g, "").replace(",", ".")); if (!isNaN(v)) S.toolNums.push(v); }); } else if (typeof o === "object") Object.values(o).forEach(collectNums); }
+function checkNumbers(text) {
+  const found = (text.match(/\d[\d\s]{0,12}(?:[.,]\d+)?/g) || []).map((x) => parseFloat(x.replace(/\s/g, "").replace(",", "."))).filter((v) => !isNaN(v) && v >= 100 && !(v >= 2020 && v <= 2030));
+  const ok = (v) => S.toolNums.some((n) => { n = Math.abs(n); return [1, 1e3, 1e6].some((k) => Math.abs(n / k - v) <= Math.max(1, v * 0.01)); });
+  const bad = found.filter((v) => !ok(v));
+  return bad.length ? `⚠️ Tekshirilmagan raqam: ${bad.slice(0, 3).map(fmt).join(", ")} — asbob natijasida yo'q` : "";
+}
+
+// Jadval: natijadagi birinchi ro'yxat
+const COLS = { kod: "Kod", nom: "Tashkilot", tushum: "Tushum $", joriy: "Joriy $", oldingi: "Oldingi $", farq: "Farq $", farq_foiz: "%", orin: "#",
+  debitorlik: "Debitorlik $", debitorlik_oxirida: "Debitorlik $", debitorlik_ozgarish: "O'zgarish $", kreditorlik_oxirida: "Kreditorlik $",
+  modda_nomi: "Modda", reja: "Reja $", fakt: "Fakt $", bajarilish_foiz: "%", holat: "Holat", boshida: "Boshida $", kirim: "Kirim $", chiqim: "Chiqim $", sof: "Sof $", oxirida: "Oxirida $", oy: "Oy" };
+function showData(name, res) {
+  if (!res || typeof res !== "object") return;
+  const list = res.reyting_debitorlik || res.qatorlar || res.tashkilotlar || (res.tushum && res.tushum.asos_oylar);
+  if (!Array.isArray(list) || !list.length) return;
+  const keys = Object.keys(list[0]).filter((k) => COLS[k] && !(k === "kod" && "nom" in list[0]));
+  const head = keys.map((k) => `<th class="${typeof list[0][k] === "number" ? "n" : ""}">${COLS[k]}</th>`).join("");
+  const rows = list.map((r) => `<tr>${keys.map((k) => `<td class="${typeof r[k] === "number" ? "n" : ""}">${esc(String(fmt(r[k])))}</td>`).join("")}</tr>`).join("");
+  $("dTitle").textContent = { tushum: "Tushum", tushum_taqqos: "Taqqoslash", qarzdorlik: "Qarzdorlik reytingi", reja_fakt: "Reja-fakt", xarajat_meyor: "Reja-fakt", pul_oqimi: "Pul oqimi", prognoz: "Prognoz asosi" }[name] || "Ma'lumot";
+  $("dBody").innerHTML = `<table><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table>`;
+  $("pData").classList.remove("hide");
+}
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+// Topshiriq: faqat rahbar tasdig'idan keyin (qurilmada navbat + Telegram xabari)
+function showDraft(d) {
+  S.draft = d;
+  const box = document.createElement("div"); box.className = "task";
+  box.innerHTML = `<b>📝 Topshiriq qoralamasi</b><div>Mas'ul: <b>${esc(d.agent)}</b></div><div>${esc(d.matn)}</div><div>Muddat: ${esc(d.muddat || "aytilmagan")}</div>
+    <div class="row"><button class="btn" data-a="y" style="background:var(--gold);color:var(--navy)">✅ Tasdiqlash</button><button class="btn" data-a="n">❌ Bekor</button></div>`;
+  box.querySelector('[data-a="y"]').onclick = () => confirmDraft(box);
+  box.querySelector('[data-a="n"]').onclick = () => { S.draft = null; box.querySelector(".row").innerHTML = "<span class='hint'>Bekor qilindi</span>"; };
+  $("tr").appendChild(box); $("tr").scrollTop = 1e9;
+}
+async function confirmDraft(box) {
+  const d = S.draft; if (!d) return; S.draft = null;
+  const list = loadTasks(); list.unshift({ ...d, holat: "navbatda", at: new Date().toISOString() }); saveTasks(list);
+  if (box) box.querySelector(".row").innerHTML = "<span class='hint'>✅ Tasdiqlandi — navbatga qo'shildi</span>";
+  try { await api("notify", { draft: d }); add("s", "Telegram'ga xabar yuborildi"); } catch (e) { add("s", "Telegram xabari ketmadi: " + e.message); }
+}
+function loadTasks() { try { return JSON.parse(localStorage.getItem(TASKKEY()) || "[]"); } catch { return []; } }
+function saveTasks(l) { try { localStorage.setItem(TASKKEY(), JSON.stringify(l.slice(0, 30))); } catch {} renderTasks(); }
+function renderTasks() {
+  const l = loadTasks(); $("pTasks").classList.toggle("hide", !l.length); $("tN").textContent = l.length;
+  $("tBody").innerHTML = l.map((t, i) => `<div style="padding:6px 0;border-bottom:1px solid #ffffff0d"><b>${esc(t.agent)}</b> · ${esc(t.matn)} ${t.muddat ? "· " + esc(t.muddat) : ""}
+    <span class="chip" style="float:right">${t.holat === "bajarildi" ? "✅ bajarildi" : "⏳ navbatda"}</span>${t.holat !== "bajarildi" ? ` <button class="btn" style="padding:3px 8px;font-size:12px" onclick="doneTask(${i})">Bajarildi</button>` : ""}</div>`).join("");
+}
+window.doneTask = (i) => { const l = loadTasks(); if (l[i]) { l[i].holat = "bajarildi"; saveTasks(l); } };
+
+// ── Audio: mikrofon (AudioWorklet), to'lqin, energiya VAD ──
+let ac = null, micStream = null, worklet = null, analyser = null, rate = 48000;
+const WORKLET = `class P extends AudioWorkletProcessor{process(i){const c=i[0]&&i[0][0];if(c)this.port.postMessage(c.slice(0));return true}}registerProcessor('p',P)`;
+async function micStart() {
+  ac = ac || new AudioContext();
+  await ac.resume(); rate = ac.sampleRate;
+  micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
+  const src = ac.createMediaStreamSource(micStream);
+  await ac.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], { type: "application/javascript" })));
+  worklet = new AudioWorkletNode(ac, "p"); analyser = ac.createAnalyser(); analyser.fftSize = 1024;
+  src.connect(analyser); src.connect(worklet);
+  const sink = ac.createGain(); sink.gain.value = 0; worklet.connect(sink).connect(ac.destination);
+  worklet.port.onmessage = (e) => onFrame(e.data);
+}
+function micStop() { try { micStream && micStream.getTracks().forEach((t) => t.stop()); } catch {} try { worklet && worklet.disconnect(); } catch {} micStream = null; worklet = null; }
+function down16(f32) { const r = rate / 16000, n = Math.floor(f32.length / r), o = new Int16Array(n); for (let i = 0; i < n; i++) { const v = Math.max(-1, Math.min(1, f32[Math.floor(i * r)])); o[i] = v < 0 ? v * 0x8000 : v * 0x7fff; } return o; }
+const b64 = (u8) => { let s = ""; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
+
+// VAD (energiya): nutq boshi/oxiri — kechikish o'lchovi, barge-in va mock rejim yozuvi uchun
+let vadOn = 0, vadOff = 0, noise = 0.004;
+function onFrame(f) {
+  if (S.muted || !S.micOn) return;
+  let e = 0; for (let i = 0; i < f.length; i++) e += f[i] * f[i]; e = Math.sqrt(e / f.length);
+  const ms = (f.length / rate) * 1000, th = playing() ? Math.max(0.035, noise * 6) : Math.max(0.012, noise * 3);  // javob paytida aks-sado bo'lmasin
+  if (!S.speaking) noise = noise * 0.995 + e * 0.005;
+  if (e > th) { vadOn += ms; vadOff = 0; } else { vadOff += ms; if (vadOff > 120) vadOn = 0; }
+  if (!S.speaking && vadOn > (playing() ? 260 : 140)) { S.speaking = true; onSpeechStart(); }
+  if (S.speaking && vadOff > (S.mode === "mock" ? 750 : 600)) { S.speaking = false; S.lastSpeechEnd = Date.now(); onSpeechEnd(); }
+  const pcm = down16(f);
+  if (S.mode === "gemini" && S.ws && S.ws.readyState === 1) sendPcm(pcm);
+  if (S.mode === "mock" && S.speaking) rec.push(pcm);
+}
+function onSpeechStart() {
+  if (playing()) { stopPlayback(); if (S.mode === "mock") add("s", "⏸ Javob to'xtatildi — tinglayapman"); }
+  status("Tinglayapman…");
+  if (S.mode === "mock") { rec = []; }
+}
+function onSpeechEnd() {
+  S.awaitingReply = true; S.firstAudioAt = 0;
+  status("Tahlil qilyapman…");
+  if (S.mode === "mock") mockFromVoice();
+}
+
+// To'lqin chizish
+const cv = $("wave"), g = cv.getContext("2d"); const buf = new Uint8Array(512);
+function draw() {
+  requestAnimationFrame(draw);
+  g.clearRect(0, 0, cv.width, cv.height);
+  let src = null;
+  if (playing() && outAnalyser) src = outAnalyser; else if (S.micOn && analyser && !S.muted) src = analyser;
+  const bars = 64, w = cv.width / bars;
+  if (src) src.getByteTimeDomainData(buf);
+  for (let i = 0; i < bars; i++) {
+    const v = src ? Math.abs(buf[Math.floor(i * buf.length / bars)] - 128) / 128 : 0;
+    const h = Math.max(4, v * cv.height * 1.8);
+    g.fillStyle = playing() ? "#F1D77A" : "#D4AF37aa";
+    g.fillRect(i * w + 3, (cv.height - h) / 2, w - 6, h);
+  }
+}
+
+// ── Ijro: Gemini PCM 24 kHz (uzilishsiz) va mock MP3 ──
+let oc = null, outAnalyser = null, nextT = 0, srcs = [];
+function outCtx() { if (!oc) { oc = new AudioContext({ sampleRate: 24000 }); outAnalyser = oc.createAnalyser(); outAnalyser.fftSize = 1024; outAnalyser.connect(oc.destination); } oc.resume(); return oc; }
+function playing() { return oc && srcs.length > 0; }
+function track(s) { srcs.push(s); s.onended = () => { srcs = srcs.filter((x) => x !== s); if (!srcs.length) afterPlay(); }; }
+function afterPlay() { $("av").classList.remove("talk"); $("bStop").disabled = true; if (S.micOn && !S.speaking) status("Tinglayapman…"); else if (!S.micOn) status("Tayyor"); }
+function markFirstAudio() {
+  if (S.awaitingReply && !S.firstAudioAt) { S.firstAudioAt = Date.now(); S.awaitingReply = false; if (S.lastSpeechEnd) $("mLat").textContent = ((S.firstAudioAt - S.lastSpeechEnd) / 1000).toFixed(1) + " s"; }
+  status("Javob beryapman…", true); $("bStop").disabled = false;
+}
+function playPcm24(b64s) {
+  const c = outCtx(); const bin = atob(b64s), n = bin.length >> 1, f = new Float32Array(n);
+  for (let i = 0; i < n; i++) { let v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); if (v >= 0x8000) v -= 0x10000; f[i] = v / 32768; }
+  const ab = c.createBuffer(1, n, 24000); ab.copyToChannel(f, 0);
+  const s = c.createBufferSource(); s.buffer = ab; s.connect(outAnalyser);
+  nextT = Math.max(nextT, c.currentTime + 0.03); s.start(nextT); nextT += ab.duration; track(s); markFirstAudio();
+}
+let mp3Q = Promise.resolve();
+function playMp3List(list) {
+  for (const it of list) mp3Q = mp3Q.then(async () => {
+    const c = outCtx(); const u8 = Uint8Array.from(atob(it.b64), (ch) => ch.charCodeAt(0));
+    let ab; try { ab = await c.decodeAudioData(u8.buffer); } catch { return; }
+    if (S.stopGen !== gen) return;
+    const s = c.createBufferSource(); s.buffer = ab; s.connect(outAnalyser);
+    nextT = Math.max(nextT, c.currentTime + 0.02); s.start(nextT); nextT += ab.duration; track(s); markFirstAudio();
+  });
+}
+let gen = 0; S.stopGen = 0;
+function stopPlayback() { gen++; S.stopGen = gen; srcs.forEach((s) => { try { s.onended = null; s.stop(); } catch {} }); srcs = []; if (oc) nextT = oc.currentTime; mp3Q = Promise.resolve(); afterPlay(); }
+
+// ── GEMINI LIVE ──
+function geminiConnect() {
+  const gm = S.sess.gemini;
+  const ws = new WebSocket(`${gm.ws}?access_token=${encodeURIComponent(gm.token)}`);
+  S.ws = ws;
+  ws.onopen = () => {
+    const setup = gm.locked ? { model: gm.model } : { model: gm.model, ...gm.setup };
+    ws.send(JSON.stringify({ setup }));
+  };
+  ws.onmessage = async (ev) => {
+    const txt = typeof ev.data === "string" ? ev.data : await ev.data.text();
+    let m; try { m = JSON.parse(txt); } catch { return; }
+    if (m.setupComplete) { status("Tayyor — 🎙 ni bosing"); $("bMic").disabled = false; add("s", "Gemini Live ulandi (bepul tier, sintetik ma'lumot)"); return; }
+    if (m.toolCall) return onToolCall(m.toolCall.functionCalls || []);
+    if (m.toolCallCancellation) { add("s", "Asbob chaqiruvi bekor qilindi"); return; }
+    if (m.usageMetadata) { S.usage = m.usageMetadata.totalTokenCount || S.usage; $("mUse").textContent = `${S.usage} token`; }
+    if (m.goAway) add("s", "Sessiya tugayapti — qayta ulaning");
+    const sc = m.serverContent; if (!sc) return;
+    if (sc.interrupted) { stopPlayback(); closeTurn(); }
+    if (sc.inputTranscription && sc.inputTranscription.text) liveText("u", sc.inputTranscription.text);
+    if (sc.outputTranscription && sc.outputTranscription.text) { if (liveU) liveU = null; liveText("a", sc.outputTranscription.text); }
+    const parts = (sc.modelTurn && sc.modelTurn.parts) || [];
+    for (const p of parts) if (p.inlineData && /audio/.test(p.inlineData.mimeType || "")) playPcm24(p.inlineData.data);
+    if (sc.turnComplete) closeTurn();
+  };
+  ws.onclose = (e) => { S.ws = null; if (S.mode === "gemini") { status("Aloqa uzildi"); add("s", `Gemini ulanishi yopildi (${e.code}${e.reason ? ": " + e.reason.slice(0, 120) : ""})`); $("bMic").disabled = true; } };
+  ws.onerror = () => add("s", "Gemini ulanishida xato");
+}
+let pcmBuf = [], pcmLen = 0;
+function sendPcm(pcm) {
+  pcmBuf.push(pcm); pcmLen += pcm.length;
+  if (pcmLen < 640) return;                                      // ~40 ms bo'laklar
+  const all = new Int16Array(pcmLen); let o = 0; for (const p of pcmBuf) { all.set(p, o); o += p.length; } pcmBuf = []; pcmLen = 0;
+  S.ws.send(JSON.stringify({ realtimeInput: { audio: { data: b64(new Uint8Array(all.buffer)), mimeType: "audio/pcm;rate=16000" } } }));
+}
+async function onToolCall(calls) {
+  status("Agent ishlayapti…");
+  const responses = [];
+  for (const c of calls) {
+    let response;
+    try {
+      if (c.name === "topshiriq_tayyorla") {
+        const d = { agent: String(c.args.agent || "").toLowerCase(), matn: String(c.args.matn || ""), muddat: c.args.muddat || null };
+        showDraft(d);
+        response = { holat: "qoralama ekranda, rahbar ✅ tugmasini bosishi kerak. Saqlanmadi.", qoralama: d };
+      } else {
+        const t0 = Date.now(); const r = await api("tool", { name: c.name, args: c.args || {} });
+        collectNums(r.result); showData(c.name, r.result); response = { natija: r.result, ms: Date.now() - t0 };
+      }
+    } catch (e) { response = { xato: e.message }; }
+    responses.push({ id: c.id, name: c.name, response });
+  }
+  if (S.ws && S.ws.readyState === 1) S.ws.send(JSON.stringify({ toolResponse: { functionResponses: responses } }));
+  status("Tahlil qilyapman…");
+}
+
+// ── MOCK (AI'siz): Groq Whisper STT → SQL → shablon → Edge TTS ──
+let rec = [];
+function wav16(chunks) {
+  const n = chunks.reduce((a, c) => a + c.length, 0), b = new ArrayBuffer(44 + n * 2), v = new DataView(b);
+  const ws = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  ws(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); ws(8, "WAVE"); ws(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, 16000, true); v.setUint32(28, 32000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); ws(36, "data"); v.setUint32(40, n * 2, true);
+  let o = 44; for (const c of chunks) for (let i = 0; i < c.length; i++, o += 2) v.setInt16(o, c[i], true);
+  return new Uint8Array(b);
+}
+async function mockFromVoice() {
+  const chunks = rec; rec = [];
+  const samples = chunks.reduce((a, c) => a + c.length, 0);
+  if (samples < 16000 * 0.4) { status(S.micOn ? "Tinglayapman…" : "Tayyor"); S.awaitingReply = false; return; }
+  if (!S.sess.groq) { add("s", "Ovozni matnga aylantirish kaliti yo'q — yozib so'rang"); return; }
+  try {
+    const r = await api("stt", { audio: b64(wav16(chunks)) });
+    if (!r.text) { status("Eshitilmadi — qayta ayting"); return; }
+    await ask(r.text, true);
+  } catch (e) { add("s", "Nutq: " + e.message); status("Tayyor"); }
+}
+async function ask(text, fromVoice) {
+  text = text.trim(); if (!text) return;
+  add("u", text);
+  if (S.draft && /^(ha|xa|tasdiq|tasdiqlayman|ok|mayli)\b/i.test(text)) { await confirmDraft(null); add("a", "Tasdiqlandi. Topshiriq navbatga qo'shildi."); return; }
+  if (S.mode === "gemini" && S.ws && S.ws.readyState === 1) {
+    S.awaitingReply = true; S.lastSpeechEnd = Date.now(); S.firstAudioAt = 0; status("Tahlil qilyapman…");
+    S.ws.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text }] }], turnComplete: true } })); return;
+  }
+  if (!fromVoice) { S.lastSpeechEnd = Date.now(); S.awaitingReply = true; S.firstAudioAt = 0; }
+  status("Agent ishlayapti…");
+  try {
+    const r = await api("mock", { text, ctx: S.ctx });
+    S.ctx = r.ctx || {}; try { localStorage.setItem(CTXKEY(), JSON.stringify(S.ctx)); } catch {}
+    if (r.data) { collectNums(r.data); showData(r.tool, r.data); }
+    add("a", r.text);
+    if (r.draft) showDraft(r.draft);
+    if (r.audio && r.audio.length) playMp3List(r.audio); else { status(S.micOn ? "Tinglayapman…" : "Tayyor"); S.awaitingReply = false; }
+  } catch (e) { add("s", "Xato: " + e.message); status("Tayyor"); }
+}
+
+// ── Tugmalar ──
+$("bMic").onclick = async () => {
+  if (S.micOn) { S.micOn = false; micStop(); $("bMic").classList.remove("on"); $("bMic").textContent = "🎙"; $("bMute").disabled = true; status("Mikrofon o'chiq"); return; }
+  try { await micStart(); } catch (e) { add("s", "Mikrofonga ruxsat berilmadi: " + e.message + ". Yozib so'rashingiz mumkin."); return; }
+  outCtx(); S.micOn = true; if (!S.t0) S.t0 = Date.now();
+  $("bMic").classList.add("on"); $("bMic").textContent = "■"; $("bMute").disabled = false; status("Tinglayapman…");
+};
+$("bMute").onclick = () => { S.muted = !S.muted; $("bMute").textContent = S.muted ? "🎤 Yoqish" : "🔇 Ovozsiz"; status(S.muted ? "Mikrofon jim" : "Tinglayapman…"); };
+$("bStop").onclick = () => stopPlayback();
+$("bSend").onclick = () => { const t = $("tx").value; $("tx").value = ""; if (!S.t0) S.t0 = Date.now(); outCtx(); ask(t, false); };
+$("tx").addEventListener("keydown", (e) => { if (e.key === "Enter") $("bSend").click(); });
+$("bEnd").onclick = () => {
+  S.micOn = false; micStop(); stopPlayback(); try { S.ws && S.ws.close(); } catch {} S.mode = "end";
+  status("Suhbat tugadi"); $("bMic").disabled = true; add("s", "Suhbat tugadi. Ovoz yozuvlari saqlanmadi.");
+  if (TG) setTimeout(() => { try { TG.close(); } catch {} }, 900);
+};
+
+// ── Boshlash ──
+draw();                                                   // chizish o'zgaruvchilar e'lon qilingandan keyin
+(async function init() {
+  const a = auth();
+  if (!a.initData && !a.token) { $("gate").classList.remove("hide"); return; }
+  renderTasks();
+  try {
+    const s = await api("session", { report: REPORT, mode: Q.get("mode") === "mock" ? "mock" : undefined });
+    S.sess = s; S.mode = s.mode; S.project = s.project.id;
+    $("cProj").textContent = s.project.nom; $("cData").textContent = s.project.rejim === "sintetik" ? "SINTETIK · TEST" : "REAL";
+    $("cData").className = "chip " + (s.project.rejim === "sintetik" ? "test" : "real");
+    $("aName").textContent = s.agent.nom; $("aRole").textContent = s.agent.lavozim; $("avL").textContent = s.agent.nom[0];
+    $("cMode").textContent = s.mode === "gemini" ? "GEMINI LIVE" : "TEST · MOCK"; $("cMode").className = "chip " + (s.mode === "gemini" ? "live" : "test");
+    add("s", `📊 ${s.report.title}`);
+    if (s.mode === "gemini") { $("mCost").textContent = "$0 · bepul"; status("Gemini'ga ulanmoqda…"); geminiConnect(); }
+    else {
+      add("s", (s.sabab || "Test rejimi") + ". Javoblar AI'siz: raqamlarni SQL hisoblaydi, ovoz — Edge TTS.");
+      $("mCost").textContent = "$0"; $("mUse").textContent = "mock"; $("bMic").disabled = !s.groq; status(s.groq ? "Tayyor — 🎙 ni bosing" : "Tayyor — yozib so'rang");
+      if (!s.groq) $("hint").textContent = "Ovozni matnga aylantirish kaliti yo'q: hozircha yozib so'rang.";
+    }
+  } catch (e) { status("Ulanmadi"); add("s", "❌ " + e.message); $("hint").innerHTML = '<span class="err">Sessiya ochilmadi.</span>'; }
+})();
+</script>
+</body>
+</html>
